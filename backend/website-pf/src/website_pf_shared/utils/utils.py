@@ -28,7 +28,7 @@ def get_s3_object(s3_path):
         obj = s3.Object(u.netloc, u.path[1:])
         return obj.get()['Body'].read().decode('utf-8')
     except Exception:
-        logger.error('Error retreiving file from s3', exc_info=True)
+        logger.exception('Error retrieving file from s3')
     return ''
 
 
@@ -37,7 +37,7 @@ def setup_logging(name: str = "website_pf", level: str = None) -> Logger:
     logger_conf.propagate = False
     log_level = level if level else getenv("LOG_LEVEL", "INFO")
 
-    for handler in list(logger_conf.handlers):
+    for handler in logger_conf.handlers:
         logger_conf.removeHandler(handler)
 
     log_handler = logging.StreamHandler(sys.stdout)

@@ -51,7 +51,7 @@ function getThumbnail(post, index) {
     <img src={getContentFileUrl(post.primaryImageThumbnail, post.id)} alt={index} width={160} className="post-list-img" />
   </Link>);
   }
-  return '';
+  return (<span></span>);
 }
 
 export default PostList

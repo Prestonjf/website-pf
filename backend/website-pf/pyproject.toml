@@ -27,6 +27,7 @@ python-json-logger = "4.1.0"
 pytest = "9.1.1"
 pytest-cov = "7.1.0"
 coverage = {extras = ["toml"], version = "7.15.0"}
+moto = "5.2.2"
 pylint = "4.0.6"
 black = "26.5.1"
 isort = "8.0.1"
@@ -45,8 +46,8 @@ testpaths = [
 
 [tool.coverage.run]
 branch = true
-include = [
-    "src/*"
+source = [
+    "src/"
 ]
 omit = [
     "*/tests/*",
@@ -58,7 +59,7 @@ omit = [
 output = "coverage.xml"
 
 [tool.black]
-line-length = 140
+line-length = 120
 target-version = ["py313"]
 include = '\.pyi?$'
 extend-exclude = '''\.*test\.*'''
@@ -67,7 +68,7 @@ extend-exclude = '''\.*test\.*'''
 sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
 src_paths = ["src"]
 profile = "black"
-line_length = 140
+line_length = 120
 
 [tool.pylint.messages_control]
 disable = [
@@ -92,4 +93,4 @@ disable = [
 ]
 
 [tool.pylint.format]
-max-line-length = 140
+max-line-length = 120

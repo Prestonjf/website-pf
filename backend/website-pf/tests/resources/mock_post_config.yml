@@ -1,9 +1,9 @@
 author: {id: 1, name: Preston Frazier, username: prestonfrazier}
 createdDate: '2021-02-20 14:01:01'
 htmlFile: post.html
-id: about
-idName: about
-name: About
+id: test-post
+idName: test-post
+name: Test Post
 post_db_id: 0
 primaryImageFile: post-logo.png
 primaryImageThumbnail: post-logo-alt.png

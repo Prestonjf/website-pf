@@ -19,7 +19,7 @@ def get_authorization_token():
     try:
         req_headers = request.headers
         if 'Authorization' in req_headers:
-            authorization = req_headers['Authorization']
+            authorization = req_headers.get('Authorization', None)
             if authorization and authorization.strip().startswith('Bearer'):
                 authorization = authorization.replace('Bearer', '', 1)
             authorization_split = authorization.split(".")
@@ -28,7 +28,7 @@ def get_authorization_token():
                 decoded_token = base64.b64decode(token_claims + '==').decode('utf-8')
                 return json.loads(decoded_token)
     except Exception:
-        logger.error("ERROR: Could not retrieve JWT token", exc_info=True)
+        logger.exception("Could not retrieve JWT token")
     return ''
 
 

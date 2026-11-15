@@ -27,7 +27,7 @@ requires = ["poetry-core>=1.0.0"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.black]
-line-length = 140
+line-length = 120
 target-version = ["py313"]
 include = '\.pyi?$'
 extend-exclude = '''\.*test\.*'''
@@ -36,7 +36,7 @@ extend-exclude = '''\.*test\.*'''
 sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
 src_paths = ["scripts"]
 profile = "black"
-line_length = 140
+line_length = 120
 
 [tool.pylint.messages_control]
 disable = [
@@ -61,4 +61,4 @@ disable = [
 ]
 
 [tool.pylint.format]
-max-line-length = 140
+max-line-length = 120

@@ -5,11 +5,17 @@ from flask_talisman import Talisman
 from markupsafe import escape
 
 from website_pf_api.decorators.basic_request_logging import basic_request_logging
-from website_pf_api.services import post_service
+from website_pf_api.services.post_service import PostService
+from website_pf_api.repositories.mysql_repository import MySQLRepository
+from website_pf_shared.utils import utils as shared_utils
 
 app = Flask(__name__)
 CORS(app)
 Talisman(app)
+
+logger = shared_utils.setup_logging()
+mysql_repository = MySQLRepository(logger)
+post_service = PostService(logger, mysql_repository)
 
 
 @app.route('/posts/recent', methods=['GET'])

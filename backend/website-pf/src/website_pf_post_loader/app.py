@@ -7,11 +7,11 @@ from ruamel.yaml import YAML
 from ruamel.yaml.compat import StringIO
 
 from website_pf_post_loader import config
-from website_pf_post_loader.repositories import mysql_repository as mysql
+from website_pf_post_loader.repositories import mysql_repository
 from website_pf_post_loader.services import post_service
 from website_pf_shared.utils import utils as shared_utils
 
-shared_utils.setup_logging()
+logger = shared_utils.setup_logging()
 s3_client = boto3.client('s3', region_name=config.REGION)
 s3_resource = boto3.resource('s3', region_name=config.REGION)
 
@@ -175,16 +175,16 @@ def archive_html_file(id_name, html_file_name):
         logger.warning(f"Unable to archive file: posts/{id_name}/{html_file_name}. It might not exist.")
 
 
-def get_add_author(username, displayName):
+def get_add_author(username, display_name):
     sql = 'select id from author where username = %s'
     params = [(username)]
-    data = mysql.mysql_select(sql, params)
+    data = mysql_repository.mysql_select(sql, params)
     if data and len(data) > 0:
         return data[0][0]
     else:
         sql = 'insert into author (username, display_name) values (%s, %s)'
-        params = [username, displayName]
-        return mysql.mysql_modify(sql, params)
+        params = [username, display_name]
+        return mysql_repository.mysql_modify(sql, params)
 
 
 def create_update_post(post_config, mode):
@@ -212,4 +212,4 @@ def create_update_post(post_config, mode):
 
     params.append(post_config['id'])
 
-    return mysql.mysql_modify(sql, params)
+    return mysql_repository.mysql_modify(sql, params)

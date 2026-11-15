@@ -1,10 +1,10 @@
 # website-pf
 
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Prestonjf_website-pf&metric=alert_status)](https://sonarcloud.io/dashboard?id=Prestonjf_website-pf)
-[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=Prestonjf_website-pf&metric=vulnerabilities)](https://sonarcloud.io/dashboard?id=Prestonjf_website-pf)
-[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=Prestonjf_website-pf&metric=bugs)](https://sonarcloud.io/dashboard?id=Prestonjf_website-pf)
-[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=Prestonjf_website-pf&metric=code_smells)](https://sonarcloud.io/dashboard?id=Prestonjf_website-pf)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Prestonjf_website-pf&metric=coverage)](https://sonarcloud.io/dashboard?id=Prestonjf_website-pf)
+[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=Prestonjf_website-pf&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Prestonjf_website-pf)
+[![Maintainability issues](https://sonarcloud.io/api/project_badges/measure?project=Prestonjf_website-pf&metric=software_quality_maintainability_issues)](https://sonarcloud.io/summary/new_code?id=Prestonjf_website-pf)
+[![Reliability issues](https://sonarcloud.io/api/project_badges/measure?project=Prestonjf_website-pf&metric=software_quality_reliability_issues)](https://sonarcloud.io/summary/new_code?id=Prestonjf_website-pf)
+[![Security issues](https://sonarcloud.io/api/project_badges/measure?project=Prestonjf_website-pf&metric=software_quality_security_issues)](https://sonarcloud.io/summary/new_code?id=Prestonjf_website-pf)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Prestonjf_website-pf&metric=coverage)](https://sonarcloud.io/summary/new_code?id=Prestonjf_website-pf)
 
 
 ### Live Version: [https://prestonfrazier.net](https://prestonfrazier.net)
