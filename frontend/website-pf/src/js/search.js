@@ -46,6 +46,8 @@ class Search extends React.Component {
     const searchValue = getSearchValue();
     this.fetchPosts(searchValue).then(response => {
       this.setState({searchValue: searchValue, results: response})
+    }).catch(error => {
+      console.error(error);
     });
 
   }
@@ -56,6 +58,8 @@ class Search extends React.Component {
       const searchValue = getSearchValue();
       this.fetchPosts(searchValue).then(response => {
         this.setState({searchValue: searchValue, results: response})
+      }).catch(error => {
+        console.error(error);
       });
     }
   }

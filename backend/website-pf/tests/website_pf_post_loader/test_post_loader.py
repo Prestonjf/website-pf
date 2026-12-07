@@ -63,3 +63,4 @@ def test_html_replace():
     data = "my site $$_domain_$$"
     updated_data = app.replace_html_dynamic_values(data)
     assert updated_data == "my site http://localhost:3001/site/0.7.0"
+

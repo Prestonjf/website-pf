@@ -23,9 +23,11 @@ def test_search_posts(logger, mock_post_json, mock_search_posts_json):
             mock_post_json["name"],
             mock_post_json["id"],
             mock_post_json["primaryImageFile"],
+            mock_post_json["htmlFile"],
             mock_post_json["summary"],
             mock_post_json["createdDate"],
             mock_post_json["updatedDate"],
+            mock_post_json["author"]["username"],
             mock_post_json["author"]["name"],
             json.dumps({"tags": mock_post_json["tags"]}),
         )]

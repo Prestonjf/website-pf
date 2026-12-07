@@ -58,11 +58,15 @@ class Tags extends React.Component {
     if (this.state.tag) {
       this.fetchTagsPosts(this.state.tag).then(response => {
         this.setState({posts: response})
+      }).catch(error => {
+        console.error(error);
       });
     }
     else {
       this.fetchTags().then(response => {
         this.setState({tags: response})
+      }).catch(error => {
+        console.error(error);
       });
     }
   }
@@ -74,11 +78,15 @@ class Tags extends React.Component {
       if (searchTag) {
         this.fetchTagsPosts(searchTag).then(response => {
           this.setState({posts: response, tag: searchTag, tags: []})
+        }).catch(error => {
+          console.error(error);
         });
       }
       else {
         this.fetchTags().then(response => {
           this.setState({posts: null, tags: response})
+        }).catch(error => {
+          console.error(error);
         });
       }
     }

@@ -1,17 +1,25 @@
-from website_pf_api.models.author import Author
+from dataclasses import dataclass, field
+from website_pf_api.models.common import WebsitePfJSONWizard
 
 
-class Post:
-    def __init__(self):
-        self.id: str = ''
-        self.name: str = ''
-        self.idName: str = ''
-        self.summary: str = ''
-        self.htmlFile: str = ''
-        self.primaryImageFile: str = ''
-        self.primaryImageThumbnail: str = ''
-        self.views: int = 0
-        self.createdDate: str = ''
-        self.updatedDate: str = ''
-        self.tags: list = []
-        self.author: Author = Author()
+@dataclass
+class Author(WebsitePfJSONWizard):
+    id: str = ''
+    name: str = ''
+    username: str = ''
+
+
+@dataclass
+class Post(WebsitePfJSONWizard):
+    id: str = ''
+    name: str = ''
+    id_name: str = ''
+    summary: str = ''
+    html_file: str = ''
+    primary_image_file: str = ''
+    primary_image_thumbnail: str = ''
+    views: int = 0
+    created_date: str = ''
+    updated_date: str = ''
+    tags: list = field(default_factory=list)
+    author: Author = None

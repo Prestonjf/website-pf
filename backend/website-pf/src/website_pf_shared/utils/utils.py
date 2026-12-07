@@ -21,15 +21,11 @@ def get_s3_public_url(host_name, s3_path):
 
 
 def get_s3_object(s3_path):
-    try:
-        s3 = boto3.resource('s3')
-        u = urlparse(s3_path)
-        logger.debug('Getting file from s3: %s %s', u.netloc, u.path)
-        obj = s3.Object(u.netloc, u.path[1:])
-        return obj.get()['Body'].read().decode('utf-8')
-    except Exception:
-        logger.exception('Error retrieving file from s3')
-    return ''
+    s3 = boto3.resource('s3')
+    u = urlparse(s3_path)
+    logger.debug('Getting file from s3: %s %s', u.netloc, u.path)
+    obj = s3.Object(u.netloc, u.path[1:])
+    return obj.get()['Body'].read().decode('utf-8')
 
 
 def setup_logging(name: str = "website_pf", level: str = None) -> Logger:

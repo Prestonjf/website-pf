@@ -1,3 +1,4 @@
+from json import loads
 from unittest.mock import patch
 
 import pytest
@@ -5,6 +6,7 @@ from flask import Response
 from markupsafe import Markup
 
 import website_pf_api.app as app_module
+from website_pf_shared.utils.exceptions import WebsitePfException
 
 
 @pytest.mark.parametrize(
@@ -41,3 +43,37 @@ def test_lambda_handler_delegates_to_serverless_wsgi():
 
     assert response == expected_response
     handle_request.assert_called_once_with(app_module.app, event, context)
+
+
+def test_website_pf_exception_returns_json_error_response():
+    event = {"httpMethod": "GET", "path": "/posts/recent", "headers": {}}
+    with patch.object(
+        app_module.post_service,
+        "get_recent_posts",
+        side_effect=WebsitePfException(code="post_not_found", message="Post was not found"),
+    ):
+        response = app_module.lambda_handler(event, object())
+
+    assert response["statusCode"] == 500
+    assert loads(response["body"]) == {"code": "post_not_found", "message": "Post was not found"}
+
+
+def test_unhandled_exception_returns_generic_json_error_response():
+    event = {"httpMethod": "GET", "path": "/posts/recent", "headers": {}}
+    with patch.object(app_module.post_service, "get_recent_posts", side_effect=RuntimeError("sensitive details")):
+        response = app_module.lambda_handler(event, object())
+
+    assert response["statusCode"] == 500
+    assert loads(response["body"]) == {
+        "code": "INTERNAL_SERVER_ERROR",
+        "message": "An unexpected error occurred",
+    }
+
+
+def test_http_exception_preserves_status_code():
+    event = {"httpMethod": "GET", "path": "/does-not-exist", "headers": {}}
+    response = app_module.lambda_handler(event, object())
+    error_body = loads(response["body"])
+
+    assert response["statusCode"] == 404
+    assert error_body["code"] == "404"

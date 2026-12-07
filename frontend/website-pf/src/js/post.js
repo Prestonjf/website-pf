@@ -75,6 +75,8 @@ class Post extends React.Component {
       this.fetchPosts(path).then(response => {
         const postFolder = process.env.REACT_APP_WEB_URL + '/posts/' + response.id + '/';
         this.setState({post: response, postFolder: postFolder});
+      }).catch(error => {
+        console.error(error);
       });
     else {
       this.setState({post: {}});
@@ -88,6 +90,8 @@ class Post extends React.Component {
       this.fetchPosts(this.props.location.pathname).then(response => {
         const postFolder = process.env.REACT_APP_WEB_URL + '/posts/' + response.id + '/';
         this.setState({post: response, postFolder: postFolder});
+      }).catch(error => {
+        console.error(error);
       });
     }
   }
@@ -122,6 +126,10 @@ class Post extends React.Component {
           else {
             return {};
           }
+        })
+        .catch((error) => {
+          console.error(error);
+          return {};
         });
     } catch (err) {
       return {};

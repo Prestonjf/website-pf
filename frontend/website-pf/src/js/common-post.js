@@ -38,6 +38,9 @@ class CommonPost extends React.Component {
       if (window.location.href.includes('#cookies')) {
         document.getElementById('cookies').scrollIntoView();
       }
+    })
+    .catch((error) => {
+      console.error(error);
     });
   }
 

@@ -47,6 +47,8 @@ class Home extends React.Component {
   componentDidMount() {
     this.fetchFeaturedPosts().then(response => {
       this.setState({posts: response})
+    }).catch(error => {
+      console.error(error);
     });
   }
 
@@ -77,10 +79,9 @@ class Home extends React.Component {
 
 async function compilePosts(promises) {
   let posts = [];
-  await Promise.all(promises).then((values) => {
-    values.forEach(function(value) {
-      if (value != null) posts.push(value);
-    });
+  const values = await Promise.all(promises);
+  values.forEach(function(value) {
+    if (value != null) posts.push(value);
   });
   return posts;
 }
