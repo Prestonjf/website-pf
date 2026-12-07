@@ -1,0 +1,22 @@
+{
+  "posts": [
+    {
+      "id": "test-post",
+      "idName": "",
+      "name": "Test Post",
+      "views": 0,
+      "primaryImageFile": "thumbnail.jpg",
+      "primaryImageThumbnail": "thumbnail.jpg",
+      "htmlFile": "",
+      "summary": "A test summary",
+      "createdDate": "2026-01-01",
+      "updatedDate": "2026-01-02",
+      "tags": ["test"],
+      "author": {
+        "id": "",
+        "name": "Test Author",
+        "username": ""
+      }
+    }
+  ]
+}
