@@ -22,6 +22,7 @@ uv run --project "$SCRIPT_DIR/../../" --locked python3 ./create_webapp_config.py
 
 # build webapp
 export NODE_OPTIONS=--openssl-legacy-provider
+npm install
 npm run-script build
 
 # Remove old webapp
