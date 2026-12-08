@@ -5,8 +5,8 @@
   "private": true,
   "homepage": "site/1.0.0",
   "dependencies": {
-    "bootstrap": "^4.5.3",
-    "js-yaml": "^3.14.0",
+    "bootstrap": "5.3.9",
+    "js-yaml": "5.5.0",
     "react": "16.11.0",
     "react-bootstrap": "1.4.0",
     "react-dom": "16.11.0",
