@@ -84,7 +84,7 @@ jobs:
       - name: Run Deploy
         run: |
           aws sts get-caller-identity
-          ./scripts/deploy.sh prod
+          ./scripts/deploy.sh pfrazier-prod
 
   release-version:
     name: Release Version
