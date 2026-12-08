@@ -1,13 +1,13 @@
 import datetime
-import os
-import xml.etree.cElementTree as ET
+from os import getenv
+import xml.etree.ElementTree as ET
 
 import boto3
 from ruamel.yaml import YAML
 from ruamel.yaml.compat import StringIO
 from website_pf_shared.utils import utils as shared_utils
 
-from website_pf_post_loader import config
+from website_pf_post_loader.config import config
 
 logger = shared_utils.setup_logging()
 s3_resource = boto3.resource('s3')
@@ -17,7 +17,7 @@ def generate_robots():
     try:
         data = '''User-agent: *\n
                 Allow: /\n
-                Sitemap: ''' + config.WEBSITE_URL + 'sitemap.xml\n'
+                Sitemap: ''' + config.website_url + 'sitemap.xml\n'
         _put_file_website_bucket('robots.txt', data, 'maxage=86400,s-maxage=86400', 'text/plain')
         return True
     except Exception:
@@ -30,13 +30,13 @@ def generate_rss():
         rss = ET.Element('rss', attrib={'version': '2.0'})
         channel = ET.SubElement(rss, 'channel')
         title = ET.SubElement(channel, 'title', attrib={})
-        title.text = config.WEBSITE_URL
+        title.text = config.website_url
         link = ET.SubElement(channel, 'link', attrib={})
-        link.text = config.WEBSITE_URL
+        link.text = config.website_url
         description = ET.SubElement(channel, 'description', attrib={})
         description.text = 'A tech blog and portfolio'
 
-        _xml_build_rss_item(channel, 'Sitemap', f'{config.WEBSITE_URL}/sitemap.xml', 'Website sitemap')
+        _xml_build_rss_item(channel, 'Sitemap', f'{config.website_url}/sitemap.xml', 'Website sitemap')
         # build other rss items here
         data = ET.tostring(rss, encoding='utf8', method='xml')
         _put_file_website_bucket('rss.xml', data, 'maxage=0,s-maxage=0', 'application/xml')
@@ -64,7 +64,7 @@ def generate_sitemap():
 
 def generate_featured():
     try:
-        posts = os.environ['FEATURED_POSTS'].split(',')
+        posts = getenv('FEATURED_POSTS', '').split(',')
         featured = []
         for p in posts:
             featured.append(p)
@@ -80,7 +80,7 @@ def generate_featured():
 
 
 def _put_file_website_bucket(s3_key, data, cache_control, content_type):
-    config_obj = s3_resource.Object(config.S3_WEBSITE_PF_BUCKET, s3_key)
+    config_obj = s3_resource.Object(config.s3_website_pf_bucket, s3_key)
     config_obj.put(Body=data, ContentType=content_type, CacheControl=cache_control)
 
 

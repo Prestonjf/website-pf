@@ -1,13 +1,18 @@
-import os
+from os import getenv
 
-LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO')
-WEBSITE_URL = os.environ.get('WEBSITE_URL', 'http://localhost:3001/site/0.7.0')
-DATABASE_URL = os.environ.get('DATABASE_URL', 'localhost')
-DATABASE_SCHEMA = os.environ.get('DATABASE_SCHEMA', 'website_pf')
-DATABASE_USERNAME = os.environ.get('DATABASE_USERNAME', '')
-DATABASE_PASSWORD = os.environ.get('DATABASE_PASSWORD', '')
-MODE = 'PROD'
-REGION = 'us-east-1'
 
-if 'ENVIRONMENT' not in os.environ:
-    MODE = 'TEST'
+class Config:
+
+    def __init__(self):
+
+        self.log_level = getenv('LOG_LEVEL', 'INFO')
+        self.aws_region = getenv('AWS_REGION', 'us-east-1')
+        self.aws_account_id = getenv('AWS_ACCOUNT_ID', '')
+        self.website_url = getenv('WEBSITE_URL', 'http://localhost:3001/site/0.7.0')
+        self.database_url = getenv('DATABASE_URL', 'localhost')
+        self.database_schema = getenv('DATABASE_SCHEMA', 'website_pf')
+        self.database_username = getenv('DATABASE_USERNAME', '')
+        self.database_password = getenv('DATABASE_PASSWORD', '')
+
+
+config = Config()

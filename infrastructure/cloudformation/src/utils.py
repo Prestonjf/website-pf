@@ -1,14 +1,13 @@
 from logging import ERROR, Formatter, Logger, StreamHandler, getLogger
-from os import getcwd, getenv
-from os.path import exists, getsize, join
+from os import getenv
 
 from aws_cdk import App, CliCredentialsStackSynthesizer, Environment
-from aws_cdk.aws_ssm import ParameterTier, ParameterType, StringParameter
+from aws_cdk.aws_ssm import ParameterTier, StringParameter
 from constructs import Construct
 from pythonjsonlogger.json import JsonFormatter
 
-logger = getLogger("website_pf")
-WORK_DIR = './requirements'
+logger = None
+WORK_DIR = "./requirements"
 
 
 class CustomSynthesizer(CliCredentialsStackSynthesizer):
@@ -20,11 +19,7 @@ class CustomSynthesizer(CliCredentialsStackSynthesizer):
 
         s3_prefix = f"{stage_name}/{project_name}/{stack_name}/{version}/"
 
-        super().__init__(
-            file_assets_bucket_name=bucket_name,
-            bucket_prefix=s3_prefix,
-            qualifier=""
-        )
+        super().__init__(file_assets_bucket_name=bucket_name, bucket_prefix=s3_prefix, qualifier="")
 
 
 def get_stack_synthesizer(config, stack_name: str) -> CliCredentialsStackSynthesizer:
@@ -39,7 +34,7 @@ def get_stack_synthesizer(config, stack_name: str) -> CliCredentialsStackSynthes
         project_name=config.project_name,
         bucket_name=config.deployment_bucket_name,
         version=config.version,
-        stack_name=stack_name
+        stack_name=stack_name,
     )
 
 
@@ -47,7 +42,8 @@ def get_stage_environment(app: App):
 
     environments = {
         "pfrazier-prod": {"account_id": "890384337971", "region": "us-east-1"},
-        "pfrazier-dev": {"account_id": "890384337971", "region": "us-east-1"}
+        "pfrazier-test": {"account_id": "890384337971", "region": "us-east-1"},
+        "pfrazier-dev": {"account_id": "890384337971", "region": "us-east-1"},
     }
 
     stage_name = app.node.try_get_context("stage_name")
@@ -77,7 +73,7 @@ def add_ssm_parameter(
     parameter_name: str,
     value: str,
     description: str = "",
-    tier: ParameterTier = ParameterTier.STANDARD
+    tier: ParameterTier = ParameterTier.STANDARD,
 ) -> StringParameter:
 
     if not isinstance(scope, Construct):
@@ -98,35 +94,35 @@ def add_ssm_parameter(
     return parameter
 
 
-def setup_logging(logger: Logger = None, json_format: bool = True):
+def setup_logging(name: str = "website_pf", level: str = None, json_format: bool = True) -> Logger:
+    logger_conf = getLogger(name)
+    logger_conf.propagate = False
+    log_level = level if level else getenv("LOG_LEVEL", "INFO")
 
-    if logger is None:
-        logger = getLogger("website_pf")
+    for h in list(logger_conf.handlers):
+        logger_conf.removeHandler(h)
 
-    for h in logger.handlers:
-        logger.removeHandler(h)
-
-    stream_handler = StreamHandler()
-
+    log_handler = StreamHandler()
     if json_format:
-        stream_handler.setFormatter(
-            JsonFormatter(("%(levelname)s %(message)s %(funcName)s %(asctime)s %(exc_info)s %(name)s %(pathname)s %(args)s"))
+        log_handler.setFormatter(
+            JsonFormatter(
+                ("%(levelname)s %(message)s %(funcName)s %(asctime)s %(exc_info)s %(name)s %(pathname)s %(args)s")
+            )
         )
     else:
-        stream_handler.setFormatter(Formatter("%(asctime)s %(levelname)s %(message)s"))
+        log_handler.setFormatter(Formatter("%(asctime)s %(levelname)s %(message)s"))
 
-    logger.addHandler(stream_handler)
-    logger.setLevel(getenv("LOG_LEVEL", "INFO"))
-    logger.propagate = False
+    logger_conf.addHandler(log_handler)
+    logger_conf.setLevel(log_level)
 
-    getLogger('boto3').setLevel(ERROR)
-    getLogger('botocore').setLevel(ERROR)
-    getLogger('aws_xray_sdk').setLevel(ERROR)
-    getLogger('urllib3').setLevel(ERROR)
-    getLogger('requests').setLevel(ERROR)
-    getLogger('mysql.connector').setLevel(ERROR)
+    getLogger("boto3").setLevel(ERROR)
+    getLogger("botocore").setLevel(ERROR)
+    getLogger("aws_xray_sdk").setLevel(ERROR)
+    getLogger("urllib3").setLevel(ERROR)
+    getLogger("requests").setLevel(ERROR)
+    getLogger("mysql.connector").setLevel(ERROR)
 
-    return logger
+    return logger_conf
 
 
-setup_logging(logger)
+logger = setup_logging()

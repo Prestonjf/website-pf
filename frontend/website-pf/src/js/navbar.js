@@ -22,7 +22,7 @@ class AppNavbar extends React.Component {
       <Navbar bg="dark" variant="dark" expand="lg" className="main-navbar" expanded={expanded}>
         <Navbar.Brand >
         <Link to="/" className="main-link-style">
-        <img alt="prestonfraziernetlogo" src={logo} height="30" wdith="30"/>&nbsp;prestonfrazier.net
+        <img alt="prestonfraziernetlogo" src={logo} height="30" width="30"/>&nbsp;prestonfrazier.net
         </Link>
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="basic-navbar-nav" onClick={() => this.setExpanded(expanded ? false : "expanded")}  className="ml-auto" />
