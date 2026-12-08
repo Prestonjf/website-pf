@@ -1,6 +1,6 @@
 from os.path import dirname, join
 
-from aws_cdk import BundlingOptions, Duration, IgnoreMode, RemovalPolicy, aws_lambda
+from aws_cdk import BundlingOptions, Duration, IgnoreMode, RemovalPolicy, Stack, aws_lambda
 from aws_cdk.aws_ec2 import SecurityGroup, Subnet, SubnetSelection, Vpc
 from aws_cdk.aws_lambda import Function, LayerVersion, RuntimeManagementMode
 from constructs import Construct
@@ -23,11 +23,12 @@ class WebsitePfUvLambdaLayer:
         scope: Construct,
         construct_id: str,
         config: Config,
-        override_properties: dict = {},
+        override_properties: dict = None,
         pyproject_toml_dir: str = "",
         **kwargs,
     ):
 
+        override_properties = override_properties or {}
         bundling_options = BundlingOptions(
             image=aws_lambda.Runtime.PYTHON_3_13.bundling_image,
             user="0:0",
@@ -64,8 +65,8 @@ class WebsitePfLambdaFunction:
 
     function: Function = None
 
-    def __init__(self, scope: Construct, construct_id: str, config: Config, override_properties: dict = {}, **kwargs):
-
+    def __init__(self, scope: Construct, construct_id: str, config: Config, override_properties: dict = None, **kwargs):
+        override_properties = override_properties or {}
         properties = {
             "function_name": f"default-website-pf-{config.stage}",
             "description": "Default Lambda function description for website-pf",
@@ -88,7 +89,7 @@ class WebsitePfLambdaFunction:
                 "STAGE": config.stage,
                 "CUSTOMER": config.customer,
                 "ENVIRONMENT": config.environment,
-                "REGION": config.region,
+                "AWS_ACCOUNT_ID": Stack.of(scope).account,
                 "VERSION": config.version,
             },
         }

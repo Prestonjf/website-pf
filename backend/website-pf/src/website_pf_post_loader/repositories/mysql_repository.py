@@ -1,7 +1,7 @@
 import mysql.connector
 from website_pf_shared.utils import utils as shared_utils
 
-from website_pf_post_loader import config
+from website_pf_post_loader.config import config
 
 logger = shared_utils.setup_logging()
 
@@ -12,10 +12,10 @@ def mysql_select(query, params):
     logger.debug(params)
     try:
         cnx = mysql.connector.connect(
-            host=config.DATABASE_URL,
-            database=config.DATABASE_SCHEMA,
-            user=config.DATABASE_USERNAME,
-            password=config.DATABASE_PASSWORD)
+            host=config.database_url,
+            database=config.database_schema,
+            user=config.database_username,
+            password=config.database_password)
         cursor = cnx.cursor(prepared=True)
         cursor.execute(query, params)
         for r in cursor:
@@ -34,10 +34,10 @@ def mysql_modify(query, params, is_update=False):
     logger.debug(params)
     try:
         cnx = mysql.connector.connect(
-            host=config.DATABASE_URL,
-            database=config.DATABASE_SCHEMA,
-            user=config.DATABASE_USERNAME,
-            password=config.DATABASE_PASSWORD)
+            host=config.database_url,
+            database=config.database_schema,
+            user=config.database_username,
+            password=config.database_password)
         cursor = cnx.cursor(buffered=True)
         cursor.execute(query, params)
         cnx.commit()

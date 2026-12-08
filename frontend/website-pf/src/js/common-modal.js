@@ -17,10 +17,13 @@ class CommonModal extends React.Component {
    }
 
    handleModalShowHide(e) {
-       this.setState({ showHide: !this.state.showHide,
-         sessionAccepted :  (localStorage.getItem('cookie-consent-session-accepted') === 'true') ? true : false,
-         persistantAccepted :  (localStorage.getItem('cookie-consent-persistant-accepted') === 'true') ? true : false
-        });
+       const sessionAccepted = localStorage.getItem('cookie-consent-session-accepted') === 'true';
+       const persistantAccepted = localStorage.getItem('cookie-consent-persistant-accepted') === 'true';
+       this.setState(previousState => ({
+         showHide: !previousState.showHide,
+         sessionAccepted,
+         persistantAccepted
+       }));
        if (e) e.preventDefault();
    }
 
@@ -35,7 +38,7 @@ class CommonModal extends React.Component {
          <Link className="secondary-link-style small" to="/" onClick={e => this.handleModalShowHide(e)}>Cookie Preferences</Link>
            <Modal show={this.state.showHide} onHide={() => this.handleModalShowHide()} aria-labelledby="contained-modal-title-vcenter" centered>
                <Modal.Header className="modal-header " closeButton onClick={() => this.handleModalShowHide()}>
-               <Modal.Title><img alt="prestonfraziernetlogo" src={logo} height="30" wdith="30"/> Cookie Preferences</Modal.Title>
+               <Modal.Title><img alt="prestonfraziernetlogo" src={logo} height="30" width="30"/> Cookie Preferences</Modal.Title>
                </Modal.Header>
                <Modal.Body>
                <Form>

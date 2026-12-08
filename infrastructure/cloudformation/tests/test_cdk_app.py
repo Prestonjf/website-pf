@@ -12,12 +12,12 @@ def test_website_pf_stack(mock_cdk_app, mock_cdk_env, mock_config_ssm):
     website_pf_stack_json = website_pf_stack_template.to_json()
 
     assert len(website_pf_stack_json['Resources'].items()) > 0
-    website_pf_stack_template.resource_count_is("AWS::Lambda::Function", 1)
+    website_pf_stack_template.resource_count_is("AWS::Lambda::Function", 2)
 
     website_pf_stack_template.has_resource_properties("AWS::Lambda::Function", {
-        "FunctionName": "default-website-pf-test",
+        "FunctionName": "website-pf-api-pfrazier-test",
     })
 
-    # website_pf_stack_template.has_resource_properties("AWS::Lambda::Function", {
-    #     "FunctionName": "website-pf-post-loader-test",
-    # })
+    website_pf_stack_template.has_resource_properties("AWS::Lambda::Function", {
+        "FunctionName": "website-pf-post-loader-pfrazier-test",
+    })

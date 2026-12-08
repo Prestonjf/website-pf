@@ -21,7 +21,7 @@ cd ../..
 
 cd ./infrastructure/cloudformation
 uv sync $UPDATE_UV_DEPS
-# uv run pytest
+uv run pytest
 cd ../..
 
 cd ./frontend/website-pf

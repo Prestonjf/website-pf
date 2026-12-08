@@ -9,7 +9,7 @@ cd "$SCRIPT_DIR"
 CONFIG_FILE="$SCRIPT_DIR/../../sonar-project.properties"
 VERSION=$(sed -n 's/^sonar.projectVersion=//p' "$CONFIG_FILE")
 
-if [ $# -lt 1 ]; then
+if [[ $# -lt 1 ]]; then
     echo "$USAGE"
     echo '(You forgot to put a stage!)'
     exit 1

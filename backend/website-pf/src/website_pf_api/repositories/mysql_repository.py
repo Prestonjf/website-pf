@@ -1,6 +1,6 @@
 import mysql.connector
 
-from website_pf_api import config
+from website_pf_api.config import config
 from website_pf_shared.utils import utils as shared_utils
 
 
@@ -15,10 +15,10 @@ class MySQLRepository:
         self.logger.debug(params)
         try:
             cnx = mysql.connector.connect(
-                host=config.DATABASE_URL,
-                database=config.DATABASE_SCHEMA,
-                user=config.DATABASE_USERNAME,
-                password=config.DATABASE_PASSWORD)
+                host=config.database_url,
+                database=config.database_schema,
+                user=config.database_username,
+                password=config.database_password)
             cursor = cnx.cursor(prepared=True)
             cursor.execute(query, params)
             for r in cursor:

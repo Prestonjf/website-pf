@@ -12,16 +12,16 @@ environ['ACCOUNT_ID'] = '123456789012'
 
 # Mock SSM parameter values for testing
 SSM_PARAMETER_VALUES = {
-    "/test/website-pf/vpc/id": "vpc-12345678",
-    "/test/website-pf/vpc/subnet/id": "subnet-12345678",
-    "/test/website-pf/vpc/sg/id": "sg-12345678",
-    "/test/website-pf/rds/hostname": "test-db.example.com",
-    "/test/website-pf/rds/schema": "website_pf",
-    "/test/website-pf/rds/username": "testuser",
-    "/test/website-pf/rds/password": "testpassword",
-    "/test/website-pf/acm/url": "prestonfrazier.net",
-    "/test/website-pf/acm/arn": "arn:aws:acm:us-east-1:123456789012:certificate/12345678",
-    "/test/waf/cloudfront/arn": "arn:aws:wafv2:us-east-1:123456789012:global/webacl/test/12345678",
+    "/pfrazier-test/domain/name": "prestonfrazier.net",
+    "/pfrazier-test/domain/acm/arn": "arn:aws:acm:us-east-1:123456789012:certificate/12345678",
+    "/pfrazier-test/vpc/id": "vpc-12345678",
+    "/pfrazier-test/vpc/subnet/id": "subnet-12345678",
+    "/pfrazier-test/vpc/sg/id": "sg-12345678",
+    "/pfrazier-test/waf/cloudfront/arn": "arn:aws:wafv2:us-east-1:123456789012:global/webacl/test/12345678",
+    "/pfrazier-test/website-pf/rds/hostname": "test-db.example.com",
+    "/pfrazier-test/website-pf/rds/schema": "website_pf",
+    "/pfrazier-test/website-pf/rds/username": "testuser",
+    "/pfrazier-test/website-pf/rds/password": "testpassword",
 }
 
 
