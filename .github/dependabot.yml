@@ -3,7 +3,6 @@ version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
-    ignore: []
     groups:
       github-actions: 
         patterns: ["*"]
@@ -16,7 +15,6 @@ updates:
 
   - package-ecosystem: "uv"
     directories: ["/", "/infrastructure/cloudformation", "/backend/website_pf"]
-    ignore: []
     groups:
       python:
         patterns: ["*"]
@@ -29,7 +27,6 @@ updates:
 
   - package-ecosystem: "npm"
     directories: ["/frontend/website_pf"]
-    ignore: []
     groups:
       node:
         patterns: ["*"]
