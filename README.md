@@ -16,7 +16,7 @@ Before you begin, ensure you have met the following requirements:
 
 - AWS CLI & AWS Account Console Access
 - Python 3.13
-- Poetry 2.1.0+
+- uv 0.13.13+
 - Docker
 - Node 22+
 - CDK 2.1100+
@@ -77,7 +77,7 @@ $ ./scripts/test.sh
 ## Built With
 
 * [AWS CDK](https://aws.amazon.com/cdk//) - AWS Infrastructure as Code
-* [Poetry](https://python-poetry.org/) - Python Dependency Management
+* [uv](https://docs.astral.sh/uv/) - Python Project and Dependency Management
 * [NPM](https://www.npmjs.com/) - Node Dependency Management
 
 ## Styling & Linting

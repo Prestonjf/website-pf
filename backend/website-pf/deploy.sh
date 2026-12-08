@@ -14,9 +14,9 @@ fi
 
 echo "Deploying $SERVICE to ${1}!"
 
-poetry install
+uv sync --locked
 cd ../../infrastructure/cloudformation
 rm -rf cdk.out
-poetry install
+uv sync --locked
 cdk deploy $1/WebsitePfStack -c stage_name=$1
 cd ../../backend/website-pf

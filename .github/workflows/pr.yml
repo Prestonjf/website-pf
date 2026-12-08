@@ -12,7 +12,7 @@ permissions:
 jobs:
 
   build-test-sonar:
-    name: Poetry Build Test Sonar
+    name: UV Build Test Sonar
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository code
@@ -25,22 +25,23 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Install Backend Dependencies
-        run: |
-          curl -sSL https://install.python-poetry.org | python - --version 2.2.1
-          export PATH="/home/runner/.local/bin:$PATH"
-          poetry config virtualenvs.in-project true
-          poetry install
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 #v10.4.2
+        with:
+          version: "latest"
+
+      - name: Install Root Dependencies
+        run: uv sync --locked
 
       - name: Install Backend Dependencies
         run: |
           cd backend/website-pf
-          poetry install
+          uv sync --locked
 
       - name: Run Backend Tests
         run: |
           cd backend/website-pf
-          poetry run pytest
+          uv run --locked pytest
 
       - name: Set up Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0

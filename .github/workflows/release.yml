@@ -61,11 +61,10 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Install Poetry
-        run: |
-          curl -sSL https://install.python-poetry.org | python - --version 2.2.1
-          export PATH="/home/runner/.local/bin:$PATH"
-          poetry config virtualenvs.in-project true
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 #v10.4.2
+        with:
+          version: "latest"
 
       - name: Set up Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -81,7 +80,7 @@ jobs:
       - name: Run Deploy
         run: |
           aws sts get-caller-identity
-          ./deploy.sh prod
+          ./scripts/deploy.sh prod
 
   release-version:
     name: Release Version

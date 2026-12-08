@@ -1,10 +1,11 @@
 from logging import getLogger
 from os import environ
-from pytest import fixture
 from unittest.mock import patch
 
+from pytest import fixture
+
 environ['LOG_LEVEL'] = 'WARNING'
-environ['STAGE'] = 'test'
+environ['STAGE'] = 'pfrazier-test'
 environ['REGION'] = 'us-east-1'
 environ['ACCOUNT_ID'] = '123456789012'
 

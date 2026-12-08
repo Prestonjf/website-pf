@@ -47,6 +47,7 @@ def get_stage_environment(app: App):
 
     environments = {
         "pfrazier-prod": {"account_id": "890384337971", "region": "us-east-1"},
+        "pfrazier-test": {"account_id": "890384337971", "region": "us-east-1"},
         "pfrazier-dev": {"account_id": "890384337971", "region": "us-east-1"}
     }
 

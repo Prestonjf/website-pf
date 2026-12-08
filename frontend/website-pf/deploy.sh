@@ -18,7 +18,7 @@ fi
 echo "Deploying $SERVICE-webapp to ${1}!"
 
 # build webapp .env file
-poetry run python3 ./create_webapp_config.py $1
+uv run --project "$SCRIPT_DIR/../../" --locked python3 ./create_webapp_config.py "$1"
 
 # build webapp
 export NODE_OPTIONS=--openssl-legacy-provider

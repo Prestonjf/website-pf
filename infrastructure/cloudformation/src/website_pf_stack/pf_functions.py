@@ -1,6 +1,6 @@
 from os.path import dirname, join
 
-from aws_cdk import BundlingOptions, IgnoreMode, Duration, RemovalPolicy, aws_lambda
+from aws_cdk import BundlingOptions, Duration, IgnoreMode, RemovalPolicy, aws_lambda
 from aws_cdk.aws_ec2 import SecurityGroup, Subnet, SubnetSelection, Vpc
 from aws_cdk.aws_lambda import Function, LayerVersion, RuntimeManagementMode
 from constructs import Construct
@@ -13,13 +13,19 @@ DEFAULT_LAMBDA_CODE = """def lambda_handler(event, context):
     return {"statusCode": 200, "body": "OK"}"""
 
 
-class WebsitePfPoetryLambdaLayer:
+class WebsitePfUvLambdaLayer:
     """Lambda layer with shared dependencies."""
 
     layer: LayerVersion = None
 
     def __init__(
-        self, scope: Construct, construct_id: str, config: Config, override_properties: dict = {}, pyproject_toml_dir: str = "", **kwargs
+        self,
+        scope: Construct,
+        construct_id: str,
+        config: Config,
+        override_properties: dict = {},
+        pyproject_toml_dir: str = "",
+        **kwargs,
     ):
 
         bundling_options = BundlingOptions(
@@ -28,8 +34,8 @@ class WebsitePfPoetryLambdaLayer:
             command=[
                 "bash",
                 "-c",
-                "pip install poetry==2.2.1 && "
-                "poetry install --only main --no-directory --no-root && "
+                "pip install --upgrade uv -q && "
+                "uv sync --locked --no-dev --no-install-project --no-install-local && "
                 "mkdir -p /asset-output/python && "
                 "rsync -a "
                 "--exclude='*.pyc' "
@@ -39,7 +45,6 @@ class WebsitePfPoetryLambdaLayer:
                 "--exclude='tests' "
                 "/asset-input/.venv/lib*/python*/site-packages/ /asset-output/python/ || true",
             ],
-            environment={"POETRY_VIRTUALENVS_IN_PROJECT": "true"},
         )
 
         properties = {
@@ -72,8 +77,12 @@ class WebsitePfLambdaFunction:
             "memory_size": 256,
             "timeout": Duration.seconds(28),
             "vpc": Vpc.from_lookup(scope, f"{construct_id}Vpc", vpc_id=config.vpc_id),
-            "vpc_subnets": SubnetSelection(subnets=[Subnet.from_subnet_id(scope, f"{construct_id}Subnet", subnet_id=config.vpc_subnet_id)]),
-            "security_groups": [SecurityGroup.from_security_group_id(scope, f"{construct_id}Sg", security_group_id=config.vpc_sg_id)],
+            "vpc_subnets": SubnetSelection(
+                subnets=[Subnet.from_subnet_id(scope, f"{construct_id}Subnet", subnet_id=config.vpc_subnet_id)]
+            ),
+            "security_groups": [
+                SecurityGroup.from_security_group_id(scope, f"{construct_id}Sg", security_group_id=config.vpc_sg_id)
+            ],
             "environment": {
                 "LOG_LEVEL": "INFO",
                 "STAGE": config.stage,
@@ -88,14 +97,14 @@ class WebsitePfLambdaFunction:
         self.function = Function(scope, construct_id, **properties)
 
 
-def website_pf_lambda_layer(scope: Construct, construct_id: str, config: Config, **kwargs) -> WebsitePfPoetryLambdaLayer:
-    """Create Lambda layer with Poetry dependencies built in Docker using AWS Lambda Python 3.13 image."""
+def website_pf_lambda_layer(scope: Construct, construct_id: str, config: Config, **kwargs) -> WebsitePfUvLambdaLayer:
+    """Create Lambda layer with uv dependencies built in Docker using AWS Lambda Python 3.13 image."""
 
     pyproject_toml_dir = join(dirname(__file__), "../../../../backend/website-pf/")
     override_properties = {
         "layer_version_name": f"website-pf-layer-{config.stage}",
     }
-    return WebsitePfPoetryLambdaLayer(scope, construct_id, config, override_properties, pyproject_toml_dir, **kwargs)
+    return WebsitePfUvLambdaLayer(scope, construct_id, config, override_properties, pyproject_toml_dir, **kwargs)
 
 
 def website_pf_api_lambda(scope: Construct, construct_id: str, config: Config, **kwargs) -> WebsitePfLambdaFunction:
@@ -144,7 +153,9 @@ def website_pf_api_lambda(scope: Construct, construct_id: str, config: Config, *
     return lambda_function.function
 
 
-def website_pf_post_loader_lambda(scope: Construct, construct_id: str, config: Config, **kwargs) -> WebsitePfLambdaFunction:
+def website_pf_post_loader_lambda(
+    scope: Construct, construct_id: str, config: Config, **kwargs
+) -> WebsitePfLambdaFunction:
     """Factory function to create the post loader Lambda function for Website-PF stack."""
 
     log_group_properties = {"log_group_name": f"/aws/lambda/{config.website_pf_loader_lambda_name}"}

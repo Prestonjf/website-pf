@@ -32,7 +32,7 @@ echo "Deploying $SERVICE $VERSION to ${1} at $(date)!"
 
 # Install deployment tools 
 cd ..
-poetry install
+uv sync --locked
 
 # serverless deploy
 if [[ "$skipCloudformation" = false ]]; then

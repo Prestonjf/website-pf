@@ -14,11 +14,24 @@ updates:
     cooldown:
       default-days: 5
 
-  - package-ecosystem: "pip"
+  - package-ecosystem: "uv"
     directories: ["/", "/infrastructure/cloudformation", "/backend/website_pf"]
     ignore: []
     groups:
       python:
+        patterns: ["*"]
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 1
+    cooldown:
+      default-days: 5
+
+  - package-ecosystem: "npm"
+    directories: ["/frontend/website_pf"]
+    ignore: []
+    groups:
+      node:
         patterns: ["*"]
     schedule:
       interval: "weekly"

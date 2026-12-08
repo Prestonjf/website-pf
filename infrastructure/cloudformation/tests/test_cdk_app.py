@@ -1,10 +1,11 @@
+from os import getenv
 from aws_cdk.assertions import Template
+
+from app import CdkStage
 
 
 def test_website_pf_stack(mock_cdk_app, mock_cdk_env, mock_config_ssm):
-    from app import CdkStage
-
-    stage = CdkStage(mock_cdk_app, "test", env=mock_cdk_env)
+    stage = CdkStage(mock_cdk_app, getenv("STAGE"), env=mock_cdk_env)
 
     website_pf_stack = stage.node.try_find_child("WebsitePfStack")
     website_pf_stack_template = Template.from_stack(website_pf_stack)
