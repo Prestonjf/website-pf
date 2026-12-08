@@ -14,7 +14,7 @@ updates:
       default-days: 5
 
   - package-ecosystem: "uv"
-    directories: ["/", "/infrastructure/cloudformation", "/backend/website_pf"]
+    directories: ["/", "/infrastructure/cloudformation", "/backend/website-pf"]
     groups:
       python:
         patterns: ["*"]
