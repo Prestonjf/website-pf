@@ -30,6 +30,11 @@ jobs:
         with:
           version: "latest"
 
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
       - name: Install Root Dependencies
         run: uv sync --locked
 
@@ -52,11 +57,6 @@ jobs:
         run: |
           cd infrastructure/cloudformation
           uv run --locked pytest
-
-      - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
 
       - name: Install Frontend Dependencies
         run: |
