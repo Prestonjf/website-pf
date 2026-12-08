@@ -26,7 +26,7 @@ updates:
       default-days: 5
 
   - package-ecosystem: "npm"
-    directories: ["/frontend/website_pf"]
+    directories: ["/frontend/website-pf"]
     groups:
       node:
         patterns: ["*"]
