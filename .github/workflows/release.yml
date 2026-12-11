@@ -48,7 +48,7 @@ jobs:
 
   deploy-prod:
     name: Deploy Prod
-    needs: validate-version
+    needs: [validate-version]
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository code
@@ -88,7 +88,7 @@ jobs:
 
   release-version:
     name: Release Version
-    needs: deploy-prod
+    needs: [validate-version, deploy-prod]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
