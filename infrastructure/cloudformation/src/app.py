@@ -23,7 +23,7 @@ class CdkStage(Stage):
         super().__init__(scope, stage_id, **kwargs)
 
         # Get configuration
-        config = Config(stage_id, kwargs['env'], app_version="1.0.0", project_name="website-pf")
+        config = Config(stage_id, kwargs['env'], app_version="1.1.0", project_name="website-pf")
 
         # Add tags
         cdk.Tags.of(self).add("Application", config.project_name)

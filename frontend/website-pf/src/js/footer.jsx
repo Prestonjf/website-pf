@@ -2,7 +2,7 @@ import React from 'react';
 import {Link} from "react-router-dom";
 import {version} from '../../package.json';
 import { SocialIcon } from 'react-social-icons';
-import CommonModal from './common-modal.js';
+import CommonModal from './common-modal.jsx';
 
 class AppFooter extends React.Component {
 
@@ -19,9 +19,9 @@ class AppFooter extends React.Component {
         <Link className="main-link-style" to="/tags"><b>Tags</b></Link>&nbsp;&nbsp;
         <Link className="main-link-style" to="/post/portfolio"><b>Portfolio</b></Link>&nbsp;&nbsp;  
         <Link className="main-link-style" to="/post/about"><b>About</b></Link>&nbsp;&nbsp;       
-        <SocialIcon url="https://github.com/Prestonjf" style={{ height: 25, width: 25 }} bgColor="#ddffaa" target="_blank"/>&nbsp;&nbsp;
-        <SocialIcon url="https://www.linkedin.com/in/preston-frazier/" style={{ height: 25, width: 25 }} bgColor="#ddffaa" target="_blank"/>&nbsp;&nbsp;
-        <SocialIcon url="/config/rss.xml" network="rss" style={{ height: 25, width: 25 }} bgColor="#ddffaa" target="_blank"/>
+        <SocialIcon url="https://github.com/Prestonjf" style={{ height: 25, width: 25 }} bgColor="#ddffaa" fgColor="#000000" target="_blank"/>&nbsp;&nbsp;
+        <SocialIcon url="https://www.linkedin.com/in/preston-frazier/" style={{ height: 25, width: 25 }} bgColor="#ddffaa" fgColor="#000000" target="_blank"/>&nbsp;&nbsp;
+        <SocialIcon url="/config/rss.xml" network="rss" style={{ height: 25, width: 25 }} bgColor="#ddffaa" fgColor="#000000" target="_blank"/>
         <br />
         <Link className="secondary-link-style small" to="/privacypolicy">Privacy Policy</Link>&nbsp;&nbsp;
         <CommonModal type="cookiepreferences" />&nbsp;&nbsp;
@@ -30,7 +30,7 @@ class AppFooter extends React.Component {
         <span className="small credit copyright">Copyright &#169; {this.state.date}&nbsp;
         | <Link className="secondary-link-style"  to="/">prestonfrazier.net</Link></span>&nbsp;
         <span className="small">
-        | {process.env.REACT_APP_ENV} v{version}
+        | {import.meta.env.VITE_ENV} v{version}
         </span>
 
       </div>
