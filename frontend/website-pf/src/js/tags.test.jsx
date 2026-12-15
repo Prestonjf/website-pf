@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import React from 'react';
-import renderer from 'react-test-renderer';
+import { render, screen, waitFor } from '@testing-library/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter } from 'react-router-dom';
 import Tags from './tags.jsx';
@@ -37,12 +37,9 @@ function tagsTree(search) {
 }
 
 async function mountTags(search = '') {
-  let component;
-  await renderer.act(async () => {
-    component = renderer.create(tagsTree(search));
-    await new Promise(resolve => setImmediate(resolve));
-  });
-  return component;
+  const view = render(tagsTree(search));
+  await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+  return view;
 }
 
 it('fetches and renders tag counts when no tag is selected', async () => {
@@ -51,16 +48,10 @@ it('fetches and renders tag counts when no tag is selected', async () => {
     json: () => Promise.resolve({ tags: { tag1: 5, tag2: 3 } })
   });
 
-  const component = await mountTags();
-  const tagsInstance = component.root.findByType(Tags).instance;
+  await mountTags();
 
-  expect(tagsInstance.state.tags).toEqual({ tag1: 5, tag2: 3 });
-  expect(component.toJSON()).toBeTruthy();
-
-  const renderedTagNames = component.root.findAllByType('a')
-    .map(link => link.children.join(''))
-    .filter(name => name !== '');
-  expect(renderedTagNames).toEqual(expect.arrayContaining(['tag1', 'tag2']));
+  expect(await screen.findByRole('link', { name: /tag1/ })).toBeTruthy();
+  expect(screen.getByRole('link', { name: /tag2/ })).toBeTruthy();
   expect(global.fetch).toHaveBeenCalledWith(
     expect.stringMatching(/\/posts\/tags$/),
     expect.objectContaining({ method: 'get' })
@@ -80,52 +71,45 @@ it('fetches tag posts when the selected tag changes and returns to tag counts wh
       json: () => Promise.resolve({ tags: { javascript: 3 } })
     });
 
-  const component = await mountTags();
-  const tagsInstance = component.root.findByType(Tags).instance;
+  const view = await mountTags();
+  expect(await screen.findByRole('link', { name: /react/ })).toBeTruthy();
 
   window.history.pushState({}, '', '/tags?tag=react');
-  await renderer.act(async () => {
-    component.update(tagsTree('?tag=react'));
-    await new Promise(resolve => setImmediate(resolve));
-  });
+  view.rerender(tagsTree('?tag=react'));
 
-  expect(tagsInstance.state.tag).toBe('react');
-  expect(tagsInstance.state.posts).toEqual([]);
-  expect(tagsInstance.state.tags).toEqual([]);
+  expect(await screen.findByRole('heading', { name: 'Tag: react' })).toBeTruthy();
   expect(global.fetch).toHaveBeenLastCalledWith(
     expect.stringMatching(/\/posts\/tags\/react$/),
     expect.objectContaining({ method: 'get' })
   );
+  expect(screen.queryByRole('link', { name: /javascript/ })).toBeNull();
 
   window.history.pushState({}, '', '/tags');
-  await renderer.act(async () => {
-    component.update(tagsTree(''));
-    await new Promise(resolve => setImmediate(resolve));
-  });
+  view.rerender(tagsTree(''));
 
-  expect(tagsInstance.state.posts).toBeNull();
-  expect(tagsInstance.state.tags).toEqual({ javascript: 3 });
+  expect(await screen.findByRole('link', { name: /javascript/ })).toBeTruthy();
 });
 
-it('returns empty results and logs when tag requests fail', async () => {
-  window.history.pushState({}, '', '/tags');
-  global.fetch = vi.fn().mockResolvedValue({
-    json: () => Promise.resolve({ tags: {} })
-  });
-  const component = await mountTags();
-  const tagsInstance = component.root.findByType(Tags).instance;
+it('logs failures when loading tag counts and posts', async () => {
   const error = new Error('Tag request failed');
   const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
-  global.fetch = vi.fn().mockResolvedValue({
-    json: () => Promise.reject(error)
-  });
+  global.fetch = vi.fn().mockRejectedValue(error);
+  window.history.pushState({}, '', '/tags');
 
   try {
-    await expect(tagsInstance.fetchTags()).resolves.toEqual([]);
-    await expect(tagsInstance.fetchTagsPosts('react')).resolves.toEqual([]);
+    const tagCounts = await mountTags();
+    await waitFor(() => expect(errorLog).toHaveBeenCalledWith(error));
+    tagCounts.unmount();
 
-    expect(errorLog).toHaveBeenCalledWith(error);
-    expect(errorLog).toHaveBeenCalledTimes(2);
+    window.history.pushState({}, '', '/tags?tag=react');
+    global.fetch.mockClear();
+    await mountTags('?tag=react');
+    await waitFor(() => expect(errorLog).toHaveBeenCalledTimes(2));
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/posts\/tags\/react$/),
+      expect.objectContaining({ method: 'get' })
+    );
   } finally {
     errorLog.mockRestore();
   }

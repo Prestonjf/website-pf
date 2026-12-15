@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
-import React from 'react';
-import renderer from 'react-test-renderer';
+import React, { act, createRef } from 'react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import Home from './home.jsx';
 
@@ -10,17 +10,14 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-async function mountHome(history = { push: vi.fn() }) {
-  let component;
-  await renderer.act(async () => {
-    component = renderer.create(
-      <BrowserRouter>
-        <Home history={history} />
-      </BrowserRouter>
-    );
-    await new Promise(resolve => setImmediate(resolve));
-  });
-  return component;
+async function mountHome(history = { push: vi.fn() }, ref = null) {
+  const view = render(
+    <BrowserRouter>
+      <Home history={history} ref={ref} />
+    </BrowserRouter>
+  );
+  await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+  return view;
 }
 
 it('loads featured posts and skips missing or failed post configurations', async () => {
@@ -39,10 +36,11 @@ it('loads featured posts and skips missing or failed post configurations', async
     .mockRejectedValueOnce(new Error('Post configuration unavailable'));
 
   try {
-    const component = await mountHome();
-    const home = component.root.findByType(Home).instance;
+    await mountHome();
 
-    expect(home.state.posts).toEqual([{ id: 'first', name: 'Featured Post' }]);
+    expect(await screen.findByText('Featured Post |')).toBeTruthy();
+    expect(screen.queryByText('Missing ID')).toBeNull();
+    expect(errorLog).toHaveBeenCalled();
     expect(global.fetch).toHaveBeenNthCalledWith(
       1,
       'https://example.com/config/featured.yml',
@@ -53,7 +51,6 @@ it('loads featured posts and skips missing or failed post configurations', async
       'https://example.com/posts/first/config.yml',
       { cache: 'reload' }
     );
-    expect(errorLog).toHaveBeenCalled();
   } finally {
     errorLog.mockRestore();
   }
@@ -65,41 +62,38 @@ it('submits an encoded search and clears the search value', async () => {
     text: () => Promise.resolve('featured: []')
   });
   const history = { push: vi.fn() };
-  const component = await mountHome(history);
-  const home = component.root.findByType(Home).instance;
-
-  renderer.act(() => {
-    home.handleSearchChange({ target: { value: 'react & python' } });
-  });
+  const home = createRef();
+  await mountHome(history, home);
 
   const preventDefault = vi.fn();
-  renderer.act(() => {
-    home.submitSearchForm({ preventDefault });
+  act(() => {
+    home.current.handleSearchChange({ target: { value: 'react & python' } });
+  });
+  act(() => {
+    home.current.submitSearchForm({ preventDefault });
   });
 
   expect(history.push).toHaveBeenCalledWith('/search?q=react%20%26%20python');
   expect(preventDefault).toHaveBeenCalled();
-  expect(home.state.searchValue).toBe('');
+  expect(home.current.state.searchValue).toBe('');
 });
 
-it('logs and returns an empty list when the featured configuration request fails', async () => {
+it('logs when the featured configuration request fails', async () => {
   vi.stubEnv('VITE_WEB_URL', 'https://example.com');
   const error = new Error('Featured configuration unavailable');
   const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
   global.fetch = vi.fn().mockRejectedValue(error);
 
   try {
-    const component = await mountHome();
-    const home = component.root.findByType(Home).instance;
-
-    expect(home.state.posts).toEqual([]);
-    expect(errorLog).toHaveBeenCalledWith(error);
+    await mountHome();
+    await waitFor(() => expect(errorLog).toHaveBeenCalledWith(error));
+    expect(screen.queryByText('Featured Post |')).toBeNull();
   } finally {
     errorLog.mockRestore();
   }
 });
 
-it('returns an empty featured list when the configuration body cannot be read', async () => {
+it('logs when the featured configuration body cannot be read', async () => {
   vi.stubEnv('VITE_WEB_URL', 'https://example.com');
   const error = new Error('Invalid response body');
   const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -108,11 +102,9 @@ it('returns an empty featured list when the configuration body cannot be read', 
   });
 
   try {
-    const component = await mountHome();
-    const home = component.root.findByType(Home).instance;
-
-    expect(home.state.posts).toEqual([]);
-    expect(errorLog).toHaveBeenCalledWith(error);
+    await mountHome();
+    await waitFor(() => expect(errorLog).toHaveBeenCalledWith(error));
+    expect(screen.queryByText('Featured Post |')).toBeNull();
   } finally {
     errorLog.mockRestore();
   }

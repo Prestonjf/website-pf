@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import React from 'react';
-import renderer from 'react-test-renderer';
+import { render, screen } from '@testing-library/react';
 import CommonPost from './common-post.jsx';
 
 it('renders fetched common post content', async () => {
@@ -11,14 +11,12 @@ it('renders fetched common post content', async () => {
   });
 
   try {
-    let component;
-    await renderer.act(async () => {
-      component = renderer.create(<CommonPost />);
-      await Promise.resolve();
-    });
+    render(<CommonPost />);
 
-    const postContent = component.root.findByProps({ id: 'postContent' });
-    expect(postContent.props.dangerouslySetInnerHTML.__html).toContain('Privacy policy text');
+    expect(await screen.findByText('Privacy policy text')).toBeTruthy();
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://example.com/config/privacypolicy.html'
+    );
   } finally {
     global.fetch = originalFetch;
     vi.unstubAllEnvs();

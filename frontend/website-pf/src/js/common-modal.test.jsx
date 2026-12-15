@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import React from 'react';
-import renderer from 'react-test-renderer';
-import { BrowserRouter, Link } from 'react-router-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { BrowserRouter } from 'react-router-dom';
 import CommonModal from './common-modal.jsx';
 
 vi.mock('react-bootstrap', async () => {
@@ -27,7 +27,10 @@ vi.mock('react-bootstrap', async () => {
   Form.Check = ({ label, ...props }) => React.createElement(
     'label',
     null,
-    React.createElement('input', props),
+    React.createElement('input', {
+      ...props,
+      type: props.type === 'switch' ? 'checkbox' : props.type
+    }),
     label
   );
 
@@ -42,108 +45,54 @@ vi.mock('react-bootstrap', async () => {
 
 afterEach(() => {
   localStorage.clear();
+  window.history.pushState({}, '', '/');
 });
 
 it('renders nothing for unsupported modal types', () => {
-  let component;
-  renderer.act(() => {
-    component = renderer.create(<CommonModal type="unsupported" />);
-  });
+  const { container } = render(<CommonModal type="unsupported" />);
 
-  expect(component.toJSON()).toBeNull();
+  expect(container.firstChild).toBeNull();
 });
 
 it('loads and updates cookie preferences when the modal is opened', () => {
   localStorage.setItem('cookie-consent-session-accepted', 'true');
   localStorage.setItem('cookie-consent-persistant-accepted', 'false');
+  window.history.pushState({}, '', '/search');
+  const { container } = render(
+    <BrowserRouter>
+      <CommonModal type="cookiepreferences" />
+    </BrowserRouter>
+  );
 
-  let component;
-  renderer.act(() => {
-    component = renderer.create(
-      <BrowserRouter>
-        <CommonModal type="cookiepreferences" />
-      </BrowserRouter>
-    );
-  });
+  fireEvent.click(screen.getByRole('link', { name: 'Cookie Preferences' }));
 
-  const modal = component.root.findByType(CommonModal).instance;
-  expect(modal.state.showHide).toBe(false);
+  const sessionCookies = screen.getByLabelText('Session Cookies');
+  const persistantCookies = screen.getByLabelText('Persistant Cookies');
+  expect(window.location.pathname).toBe('/search');
+  expect(sessionCookies.checked).toBe(true);
+  expect(persistantCookies.checked).toBe(false);
 
-  const preventDefault = vi.fn();
-  renderer.act(() => {
-    component.root.findByType(Link).props.onClick({ preventDefault });
-  });
-
-  expect(modal.state).toMatchObject({
-    showHide: true,
-    sessionAccepted: true,
-    persistantAccepted: false
-  });
-  expect(preventDefault).toHaveBeenCalled();
-
-  renderer.act(() => {
-    component.root.findByProps({ id: 'cookie-consent-persistant-accepted' }).props.onChange({
-      target: {
-        id: 'cookie-consent-persistant-accepted',
-        checked: true
-      }
-    });
-  });
-
+  fireEvent.click(persistantCookies);
   expect(localStorage.getItem('cookie-consent-persistant-accepted')).toBe('true');
-  expect(modal.state).toMatchObject({
-    sessionAccepted: true,
-    persistantAccepted: true
-  });
+  expect(screen.getByLabelText('Persistant Cookies').checked).toBe(true);
 
-  renderer.act(() => {
-    modal.handleModalShowHide();
-  });
-  expect(modal.state).toMatchObject({ showHide: false, persistantAccepted: true });
+  fireEvent.click(screen.getByTestId('modal-ok'));
+  expect(screen.queryByLabelText('Session Cookies')).toBeNull();
 
-  renderer.act(() => {
-    modal.handleModalShowHide();
-  });
-
-  renderer.act(() => {
-    component.root.findByProps({ id: 'cookie-consent-session-accepted' }).props.onChange({
-      target: {
-        id: 'cookie-consent-session-accepted',
-        checked: false
-      }
-    });
-    component.root.findByProps({ id: 'cookie-consent-persistant-accepted' }).props.onChange({
-      target: {
-        id: 'cookie-consent-persistant-accepted',
-        checked: false
-      }
-    });
-    component.root.findByProps({ 'data-testid': 'modal-ok' }).props.onClick();
-  });
+  fireEvent.click(screen.getByRole('link', { name: 'Cookie Preferences' }));
+  fireEvent.click(screen.getByLabelText('Session Cookies'));
+  fireEvent.click(screen.getByLabelText('Persistant Cookies'));
+  fireEvent.click(screen.getByTestId('modal-ok'));
 
   expect(localStorage.getItem('cookie-consent-session-accepted')).toBe('false');
   expect(localStorage.getItem('cookie-consent-persistant-accepted')).toBe('false');
-  expect(modal.state).toMatchObject({
-    showHide: false,
-    sessionAccepted: false,
-    persistantAccepted: false
-  });
+  expect(screen.queryByLabelText('Session Cookies')).toBeNull();
 
-  renderer.act(() => {
-    component.root.findByType(Link).props.onClick({ preventDefault });
-  });
-  renderer.act(() => {
-    component.root.findByProps({ className: 'modal-header ' }).props.onClick();
-  });
+  fireEvent.click(screen.getByRole('link', { name: 'Cookie Preferences' }));
+  fireEvent.click(container.querySelector('.modal-header'));
+  expect(screen.queryByLabelText('Session Cookies')).toBeNull();
 
-  expect(modal.state.showHide).toBe(false);
-
-  renderer.act(() => {
-    component.root.findByType(Link).props.onClick({ preventDefault });
-  });
-  renderer.act(() => {
-    component.root.findByProps({ id: 'modal-hide' }).props.onClick();
-  });
-
-  expect(modal.state.showHide).toBe(false);
+  fireEvent.click(screen.getByRole('link', { name: 'Cookie Preferences' }));
+  fireEvent.click(container.querySelector('#modal-hide'));
+  expect(screen.queryByLabelText('Session Cookies')).toBeNull();
 });

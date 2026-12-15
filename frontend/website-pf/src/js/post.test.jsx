@@ -1,84 +1,66 @@
 import { vi } from 'vitest';
 import React from 'react';
-import renderer from 'react-test-renderer';
+import { render, screen } from '@testing-library/react';
 import { HelmetProvider } from 'react-helmet-async';
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter } from 'react-router-dom';
 import Post from './post.jsx';
 
-it('renders post', () => {
-  let component;
-  const postObj = {
-    id: 1,
-    name: "Test Post",
-    author: { name: "Author" },
-    createdDate: "2024-01-01T00:00:00Z",
-    html: "<p>Test content</p>",
-    tags: ["tag1", "tag2"],
-    primaryImageFile: "",
-    updatedDate: null,
-  };
-
-  renderer.act(() => {
-    component = renderer.create(
-      <BrowserRouter>
-        <HelmetProvider>
-          <Post location={{ pathname: '/' }} />
-        </HelmetProvider>
-      </BrowserRouter>
-    );
-  });
-
-  // Set the post into the Post component's state so it renders title/author
-  const postInstance = component.root.findByType(Post).instance;
-  renderer.act(() => {
-    postInstance.setState({ post: postObj });
-  });
-
-  expect(component.toJSON()).toBeTruthy();
-
-  const title = component.root.findByProps({ className: 'post-title-name' });
-  const titleText = title.children.filter(c => typeof c === 'string').join('').trim();
-  expect(titleText).toBe('Test Post');
-
-  const small = component.root.findByProps({ className: 'small' });
-  const smallText = small.children.filter(c => typeof c === 'string').join('').trim();
-  expect(smallText).toContain('Author');
+const originalFetch = global.fetch;
+afterEach(() => {
+  global.fetch = originalFetch;
+  vi.unstubAllEnvs();
 });
 
-it('componentDidMount fetches post when path starts with /post/', async () => {
-  const yamlStr = `id: 1
+function renderPost(pathname) {
+  return render(
+    <BrowserRouter>
+      <HelmetProvider>
+        <Post location={{ pathname }} />
+      </HelmetProvider>
+    </BrowserRouter>
+  );
+}
+
+it('renders a not-found message when the location is not a post', () => {
+  renderPost('/');
+
+  expect(screen.getByRole('heading', { name: '404' })).toBeTruthy();
+  expect(screen.getByText("Oops! We couldn't find that resource.")).toBeTruthy();
+});
+
+it('fetches and renders a post when the path starts with /post/', async () => {
+  vi.stubEnv('VITE_WEB_URL', 'https://example.com');
+  const yamlStr = `id: "1"
 name: Test Post
 author:
   name: Author
 htmlFile: post.html
-primaryImageFile: ""
+primaryImageFile: cover.jpg
 createdDate: "2024-01-01T00:00:00Z"
+updatedDate: "2024-01-02T00:00:00Z"
+tags:
+  - react
+  - testing
 `;
   const htmlStr = '<p>Fetched content</p>';
-
-  const originalFetch = global.fetch;
-  const fetchMock = vi.fn()
+  global.fetch = vi.fn()
     .mockResolvedValueOnce({ text: () => Promise.resolve(yamlStr) })
     .mockResolvedValueOnce({ text: () => Promise.resolve(htmlStr) });
-  global.fetch = fetchMock;
 
-  let component;
-  await renderer.act(async () => {
-    component = renderer.create(
-      <BrowserRouter>
-        <HelmetProvider>
-          <Post location={{ pathname: '/post/1' }} />
-        </HelmetProvider>
-      </BrowserRouter>
-    );
-    // wait for the component's fetch promise chain to resolve and update state
-    await new Promise(resolve => setImmediate(resolve));
-  });
+  renderPost('/post/1');
 
-  const postInstance = component.root.findByType(Post).instance;
-  expect(postInstance.state.post).toBeTruthy();
-  expect(postInstance.state.post.name).toBe('Test Post');
-  expect(postInstance.state.post.html).toBe(htmlStr);
-
-  global.fetch = originalFetch;
+  expect(await screen.findByRole('heading', { name: 'Test Post' })).toBeTruthy();
+  expect(screen.getByText('Fetched content')).toBeTruthy();
+  expect(screen.getByText(/Author/)).toBeTruthy();
+  expect(screen.getByAltText('primary-post-img').getAttribute('src')).toBe(
+    'https://example.com/posts/1/cover.jpg'
+  );
+  expect(screen.getByRole('link', { name: 'react' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'testing' })).toBeTruthy();
+  expect(screen.getByText(/Updated:/)).toBeTruthy();
+  expect(global.fetch).toHaveBeenNthCalledWith(
+    1,
+    'https://example.com/posts/1/config.yml',
+    { cache: 'reload' }
+  );
 });
