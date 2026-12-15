@@ -1,29 +1,33 @@
 {
   "name": "website-pf",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Website-PF S3 Webapp",
   "private": true,
-  "homepage": "site/1.0.0",
+  "engines": {
+    "node": ">=26.0.0"
+  },
   "dependencies": {
     "bootstrap": "5.3.9",
     "js-yaml": "^3.14.0",
-    "react": "16.11.0",
-    "react-bootstrap": "1.4.0",
-    "react-dom": "16.11.0",
-    "react-helmet": "^6.1.0",
-    "react-router-dom": "5.2.0",
-    "react-scripts": "3.4.1",
-    "react-social-icons": "4.1.0"
+    "react": "19.3.1",
+    "react-bootstrap": "2.10.10",
+    "react-dom": "19.3.1",
+    "react-helmet-async": "3.2.0",
+    "react-router-dom": "7.18.7",
+    "react-social-icons": "6.27.0"
   },
   "devDependencies": {
-    "babel-jest": "24.9.0",
-    "jest": "24.9.0",
-    "react-test-renderer": "16.11.0"
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.3.0",
+    "react-test-renderer": "19.3.1",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
   },
   "scripts": {
-    "start": "export PORT=3001 && react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test --env=jsdom --watchAll=false --coverage"
+    "start": "vite --port 3001",
+    "build": "vite build",
+    "test": "vitest run --coverage"
   },
   "browserslist": {
     "production": [
@@ -35,12 +39,6 @@
       "last 1 chrome version",
       "last 1 firefox version",
       "last 1 safari version"
-    ]
-  },
-  "jest": {
-    "coveragePathIgnorePatterns": [
-      "node_modules",
-      "<rootDir>/src/serviceWorker.js"
     ]
   }
 }

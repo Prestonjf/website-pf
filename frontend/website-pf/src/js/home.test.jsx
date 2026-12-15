@@ -1,21 +1,16 @@
+import { vi } from 'vitest';
 import React from 'react';
 import renderer from 'react-test-renderer';
 import { BrowserRouter } from 'react-router-dom';
-import Home from './home.js';
+import Home from './home.jsx';
 
 const originalFetch = global.fetch;
-const originalWebUrl = process.env.REACT_APP_WEB_URL;
-
 afterEach(() => {
   global.fetch = originalFetch;
-  if (originalWebUrl === undefined) {
-    delete process.env.REACT_APP_WEB_URL;
-  } else {
-    process.env.REACT_APP_WEB_URL = originalWebUrl;
-  }
+  vi.unstubAllEnvs();
 });
 
-async function mountHome(history = { push: jest.fn() }) {
+async function mountHome(history = { push: vi.fn() }) {
   let component;
   await renderer.act(async () => {
     component = renderer.create(
@@ -29,9 +24,9 @@ async function mountHome(history = { push: jest.fn() }) {
 }
 
 it('loads featured posts and skips missing or failed post configurations', async () => {
-  process.env.REACT_APP_WEB_URL = 'https://example.com';
-  const errorLog = jest.spyOn(console, 'log').mockImplementation(() => {});
-  global.fetch = jest.fn()
+  vi.stubEnv('VITE_WEB_URL', 'https://example.com');
+  const errorLog = vi.spyOn(console, 'log').mockImplementation(() => {});
+  global.fetch = vi.fn()
     .mockResolvedValueOnce({
       text: () => Promise.resolve('featured:\n  - first\n  - missing-id\n  - failed')
     })
@@ -65,11 +60,11 @@ it('loads featured posts and skips missing or failed post configurations', async
 });
 
 it('submits an encoded search and clears the search value', async () => {
-  process.env.REACT_APP_WEB_URL = 'https://example.com';
-  global.fetch = jest.fn().mockResolvedValue({
+  vi.stubEnv('VITE_WEB_URL', 'https://example.com');
+  global.fetch = vi.fn().mockResolvedValue({
     text: () => Promise.resolve('featured: []')
   });
-  const history = { push: jest.fn() };
+  const history = { push: vi.fn() };
   const component = await mountHome(history);
   const home = component.root.findByType(Home).instance;
 
@@ -77,7 +72,7 @@ it('submits an encoded search and clears the search value', async () => {
     home.handleSearchChange({ target: { value: 'react & python' } });
   });
 
-  const preventDefault = jest.fn();
+  const preventDefault = vi.fn();
   renderer.act(() => {
     home.submitSearchForm({ preventDefault });
   });
@@ -88,10 +83,10 @@ it('submits an encoded search and clears the search value', async () => {
 });
 
 it('logs and returns an empty list when the featured configuration request fails', async () => {
-  process.env.REACT_APP_WEB_URL = 'https://example.com';
+  vi.stubEnv('VITE_WEB_URL', 'https://example.com');
   const error = new Error('Featured configuration unavailable');
-  const errorLog = jest.spyOn(console, 'error').mockImplementation(() => {});
-  global.fetch = jest.fn().mockRejectedValue(error);
+  const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+  global.fetch = vi.fn().mockRejectedValue(error);
 
   try {
     const component = await mountHome();
@@ -105,10 +100,10 @@ it('logs and returns an empty list when the featured configuration request fails
 });
 
 it('returns an empty featured list when the configuration body cannot be read', async () => {
-  process.env.REACT_APP_WEB_URL = 'https://example.com';
+  vi.stubEnv('VITE_WEB_URL', 'https://example.com');
   const error = new Error('Invalid response body');
-  const errorLog = jest.spyOn(console, 'error').mockImplementation(() => {});
-  global.fetch = jest.fn().mockResolvedValue({
+  const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+  global.fetch = vi.fn().mockResolvedValue({
     text: () => Promise.reject(error)
   });
 

@@ -1,7 +1,9 @@
+import { vi } from 'vitest';
 import React from 'react';
 import renderer from 'react-test-renderer';
+import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter } from "react-router-dom";
-import Post from './post.js';
+import Post from './post.jsx';
 
 it('renders post', () => {
   let component;
@@ -19,7 +21,9 @@ it('renders post', () => {
   renderer.act(() => {
     component = renderer.create(
       <BrowserRouter>
-      <Post location={{ pathname: '/' }} />
+        <HelmetProvider>
+          <Post location={{ pathname: '/' }} />
+        </HelmetProvider>
       </BrowserRouter>
     );
   });
@@ -32,7 +36,7 @@ it('renders post', () => {
 
   expect(component.toJSON()).toBeTruthy();
 
-  const title = component.root.findByProps({ className: 'post-title' });
+  const title = component.root.findByProps({ className: 'post-title-name' });
   const titleText = title.children.filter(c => typeof c === 'string').join('').trim();
   expect(titleText).toBe('Test Post');
 
@@ -53,7 +57,7 @@ createdDate: "2024-01-01T00:00:00Z"
   const htmlStr = '<p>Fetched content</p>';
 
   const originalFetch = global.fetch;
-  const fetchMock = jest.fn()
+  const fetchMock = vi.fn()
     .mockResolvedValueOnce({ text: () => Promise.resolve(yamlStr) })
     .mockResolvedValueOnce({ text: () => Promise.resolve(htmlStr) });
   global.fetch = fetchMock;
@@ -62,7 +66,9 @@ createdDate: "2024-01-01T00:00:00Z"
   await renderer.act(async () => {
     component = renderer.create(
       <BrowserRouter>
-        <Post location={{ pathname: '/post/1' }} />
+        <HelmetProvider>
+          <Post location={{ pathname: '/post/1' }} />
+        </HelmetProvider>
       </BrowserRouter>
     );
     // wait for the component's fetch promise chain to resolve and update state

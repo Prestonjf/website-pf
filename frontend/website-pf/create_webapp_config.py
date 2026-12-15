@@ -37,10 +37,10 @@ def build_config_file():
         logger.info('Building website-pf s3 webapp .env file.')
         output_path = pathlib.Path(__file__).resolve().parent / ".env"
         file = open(output_path, "w", encoding="utf-8")
-        file.write(f"REACT_APP_API_URL={website_pf_api_url}\n")
-        file.write(f"REACT_APP_API_KEY={website_pf_api_key}\n")
-        file.write(f"REACT_APP_WEB_URL=https://{website_pf_react_web_url}\n")
-        file.write("REACT_APP_ENV=prod\n")
+        file.write(f"VITE_API_URL={website_pf_api_url}\n")
+        file.write(f"VITE_API_KEY={website_pf_api_key}\n")
+        file.write(f"VITE_WEB_URL=https://{website_pf_react_web_url}\n")
+        file.write("VITE_ENV=prod\n")
         file.close()
         logger.info(".env created at %s", str(output_path))
         return 1

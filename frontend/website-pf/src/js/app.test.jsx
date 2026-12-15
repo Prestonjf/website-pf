@@ -1,13 +1,15 @@
+import { vi } from 'vitest';
 import React from 'react';
 import renderer from 'react-test-renderer';
+import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter } from "react-router-dom";
-import App from './app.js';
+import App from './app.jsx';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 const originalGetElementById = document.getElementById;
 
 beforeEach(() => {
-  document.getElementById = jest.fn((id) => {
+  document.getElementById = vi.fn((id) => {
     if (id === 'content') {
       return { style: {} };
     }
@@ -30,7 +32,9 @@ it('renders the web application', () => {
   renderer.act(() => {
     component = renderer.create(
       <BrowserRouter>
-        <App />
+        <HelmetProvider>
+          <App />
+        </HelmetProvider>
       </BrowserRouter>
     );
   });

@@ -1,6 +1,10 @@
 # Change Log
 All notable changes to this project will be documented in this file
 
+## [1.1.0] - 2026-12-15
+### Changed
+- Changed UI to use VITE instead of react scripts for building
+
 ## [1.0.0] - 2026-12-08
 ### Changed
 - Changed from serverless to CDK IaC

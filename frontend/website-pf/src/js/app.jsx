@@ -1,17 +1,32 @@
 import React from 'react';
-import {Route, Switch} from "react-router-dom";
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Button } from 'react-bootstrap';
-import {Helmet} from "react-helmet";
+import { Helmet } from "react-helmet-async";
 
-import AppNavbar from './navbar.js';
-import AppFooter from './footer.js';
-import Post from './post.js';
-import Home from './home.js';
-import Tags from './tags.js';
-import Search from './search.js';
-import CommonPost from './common-post.js';
+import AppNavbar from './navbar.jsx';
+import AppFooter from './footer.jsx';
+import Post from './post.jsx';
+import Home from './home.jsx';
+import Tags from './tags.jsx';
+import Search from './search.jsx';
+import CommonPost from './common-post.jsx';
 
 import '../css/app.css';
+
+function HomeRoute() {
+  const navigate = useNavigate();
+  return <Home history={{ push: navigate }} />;
+}
+
+function LocationRoute({ component: Component }) {
+  const location = useLocation();
+  return <Component location={location} />;
+}
+
+function ExternalRedirect({ to }) {
+  window.location.href = to;
+  return null;
+}
 
 class App extends React.Component {
 
@@ -28,22 +43,16 @@ class App extends React.Component {
         </Helmet>
         <AppNavbar />
           <main id="content" className="content">
-          <Switch>
-            <Route path="/" exact= {true} component={Home} />
-            <Route path="/tags" exact= {true} component={Tags} />
-            <Route path="/search" exact= {true} component={Search} />
-            <Route path="/post" exact= {true} component={props => (<Post {...props}/>)} />
-            <Route path="/privacypolicy" exact= {true} component={CommonPost} />
-            <Route path={["/sitemap"]} component={() => {
-               window.location.href = '/config/sitemap.xml';
-               return null;
-             }}/>
-             <Route path={["/robots"]} component={() => {
-                window.location.href = '/config/robots.txt';
-                return null;
-              }}/>
-            <Route path="/*" component={Post} />
-          </Switch>
+          <Routes>
+            <Route path="/" element={<HomeRoute />} />
+            <Route path="/tags" element={<LocationRoute component={Tags} />} />
+            <Route path="/search" element={<LocationRoute component={Search} />} />
+            <Route path="/post" element={<LocationRoute component={Post} />} />
+            <Route path="/privacypolicy" element={<CommonPost />} />
+            <Route path="/sitemap" element={<ExternalRedirect to="/config/sitemap.xml" />} />
+            <Route path="/robots" element={<ExternalRedirect to="/config/robots.txt" />} />
+            <Route path="*" element={<LocationRoute component={Post} />} />
+          </Routes>
           </main>
         </div>
         <br />

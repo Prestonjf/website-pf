@@ -1,8 +1,8 @@
 import React from 'react';
 import { Container, Row, Col } from 'react-bootstrap';
 import Spinner from 'react-bootstrap/Spinner';
-import {Helmet} from "react-helmet";
-import PostList from './post-list.js';
+import { Helmet } from "react-helmet-async";
+import PostList from './post-list.jsx';
 
 class Search extends React.Component {
 
@@ -65,11 +65,11 @@ class Search extends React.Component {
   }
 
   fetchPosts(search) {
-    const url = process.env.REACT_APP_API_URL+'/posts/search?q='+encodeURIComponent(search);
+    const url = import.meta.env.VITE_API_URL+'/posts/search?q='+encodeURIComponent(search);
     return fetch(url, {
       method: 'get', 
       headers: new Headers({
-        'X-API-Key': process.env.REACT_APP_API_KEY
+        'X-API-Key': import.meta.env.VITE_API_KEY
       })
     })
     .then(res => res.json())

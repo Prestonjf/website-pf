@@ -23,7 +23,7 @@ uv run --project "$SCRIPT_DIR/../../" --locked python3 ./create_webapp_config.py
 # build webapp
 export NODE_OPTIONS=--openssl-legacy-provider
 npm install
-npm run-script build
+VITE_BASE_PATH="/site/$VERSION/" npm run build
 
 # Remove old webapp
 aws s3 rm s3://website-pf-webapp-$1/ --recursive

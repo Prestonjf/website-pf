@@ -1,7 +1,9 @@
+import { vi } from 'vitest';
 import React from 'react';
 import renderer from 'react-test-renderer';
+import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter } from 'react-router-dom';
-import Tags from './tags.js';
+import Tags from './tags.jsx';
 
 const originalFetch = global.fetch;
 const originalHeaders = global.Headers;
@@ -27,7 +29,9 @@ afterEach(() => {
 function tagsTree(search) {
   return (
     <BrowserRouter>
-      <Tags location={{ pathname: '/tags', search }} />
+      <HelmetProvider>
+        <Tags location={{ pathname: '/tags', search }} />
+      </HelmetProvider>
     </BrowserRouter>
   );
 }
@@ -43,7 +47,7 @@ async function mountTags(search = '') {
 
 it('fetches and renders tag counts when no tag is selected', async () => {
   window.history.pushState({}, '', '/tags');
-  global.fetch = jest.fn().mockResolvedValue({
+  global.fetch = vi.fn().mockResolvedValue({
     json: () => Promise.resolve({ tags: { tag1: 5, tag2: 3 } })
   });
 
@@ -65,7 +69,7 @@ it('fetches and renders tag counts when no tag is selected', async () => {
 
 it('fetches tag posts when the selected tag changes and returns to tag counts when cleared', async () => {
   window.history.pushState({}, '', '/tags');
-  global.fetch = jest.fn()
+  global.fetch = vi.fn()
     .mockResolvedValueOnce({
       json: () => Promise.resolve({ tags: { react: 2 } })
     })
@@ -105,14 +109,14 @@ it('fetches tag posts when the selected tag changes and returns to tag counts wh
 
 it('returns empty results and logs when tag requests fail', async () => {
   window.history.pushState({}, '', '/tags');
-  global.fetch = jest.fn().mockResolvedValue({
+  global.fetch = vi.fn().mockResolvedValue({
     json: () => Promise.resolve({ tags: {} })
   });
   const component = await mountTags();
   const tagsInstance = component.root.findByType(Tags).instance;
   const error = new Error('Tag request failed');
-  const errorLog = jest.spyOn(console, 'error').mockImplementation(() => {});
-  global.fetch = jest.fn().mockResolvedValue({
+  const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+  global.fetch = vi.fn().mockResolvedValue({
     json: () => Promise.reject(error)
   });
 

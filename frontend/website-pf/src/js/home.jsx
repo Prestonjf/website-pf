@@ -1,7 +1,7 @@
 import React from 'react';
 import { Container } from 'react-bootstrap';
 import yaml from 'js-yaml';
-import PostList from './post-list.js';
+import PostList from './post-list.jsx';
 
 class Home extends React.Component {
   constructor(props) {
@@ -16,7 +16,7 @@ class Home extends React.Component {
     return (
       <div>
       <div className="post-title">
-      <img alt="homepage" src={process.env.REACT_APP_WEB_URL + '/media/homepage.jpg'} />
+      <img alt="homepage" src={import.meta.env.VITE_WEB_URL + '/media/homepage.jpg'} />
       <p className="photo-credit">Photo by <a href="https://unsplash.com/@adigold1">Adi Goldstein</a> on <a href="https://unsplash.com">Unsplash</a></p>
       </div>
       <div className="post-title">
@@ -53,7 +53,7 @@ class Home extends React.Component {
   }
 
   fetchFeaturedPosts() {
-    const url = process.env.REACT_APP_WEB_URL + '/config/featured.yml';
+    const url = import.meta.env.VITE_WEB_URL + '/config/featured.yml';
     return fetch(url, {
       method: 'get', 
       cache: "reload"
@@ -88,7 +88,7 @@ async function compilePosts(promises) {
 
 async function fetchPosts(path) {
     try {
-      const res = await fetch(process.env.REACT_APP_WEB_URL + '/posts/' + path + '/config.yml', { cache: 'reload' });
+      const res = await fetch(import.meta.env.VITE_WEB_URL + '/posts/' + path + '/config.yml', { cache: 'reload' });
       const result = await res.text();
       const yml = yaml.load(result);
       if (yml.id) {

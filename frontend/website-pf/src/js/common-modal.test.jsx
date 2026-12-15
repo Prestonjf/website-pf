@@ -1,10 +1,11 @@
+import { vi } from 'vitest';
 import React from 'react';
 import renderer from 'react-test-renderer';
 import { BrowserRouter, Link } from 'react-router-dom';
-import CommonModal from './common-modal.js';
+import CommonModal from './common-modal.jsx';
 
-jest.mock('react-bootstrap', () => {
-  const React = require('react');
+vi.mock('react-bootstrap', async () => {
+  const React = await import('react');
   const Modal = ({ children, onHide, show }) => (
     show ? React.createElement(
       'div',
@@ -68,7 +69,7 @@ it('loads and updates cookie preferences when the modal is opened', () => {
   const modal = component.root.findByType(CommonModal).instance;
   expect(modal.state.showHide).toBe(false);
 
-  const preventDefault = jest.fn();
+  const preventDefault = vi.fn();
   renderer.act(() => {
     component.root.findByType(Link).props.onClick({ preventDefault });
   });

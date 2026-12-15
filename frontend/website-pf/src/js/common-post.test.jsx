@@ -1,13 +1,12 @@
+import { vi } from 'vitest';
 import React from 'react';
 import renderer from 'react-test-renderer';
-import CommonPost from './common-post.js';
+import CommonPost from './common-post.jsx';
 
 it('renders fetched common post content', async () => {
   const originalFetch = global.fetch;
-  const originalWebUrl = process.env.REACT_APP_WEB_URL;
-
-  process.env.REACT_APP_WEB_URL = 'https://example.com';
-  global.fetch = jest.fn().mockResolvedValue({
+  vi.stubEnv('VITE_WEB_URL', 'https://example.com');
+  global.fetch = vi.fn().mockResolvedValue({
     text: () => Promise.resolve('<p>Privacy policy text</p>')
   });
 
@@ -22,6 +21,6 @@ it('renders fetched common post content', async () => {
     expect(postContent.props.dangerouslySetInnerHTML.__html).toContain('Privacy policy text');
   } finally {
     global.fetch = originalFetch;
-    process.env.REACT_APP_WEB_URL = originalWebUrl;
+    vi.unstubAllEnvs();
   }
 });

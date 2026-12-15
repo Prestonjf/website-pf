@@ -1,14 +1,16 @@
+import { vi } from 'vitest';
 import React from 'react';
 import renderer from 'react-test-renderer';
+import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter } from 'react-router-dom';
-import Search from './search.js';
+import Search from './search.jsx';
 
 it('renders search results', async () => {
   const originalFetch = global.fetch;
   const originalPath = window.location.pathname + window.location.search;
 
   window.history.pushState({}, '', '/search?q=react');
-  global.fetch = jest.fn().mockResolvedValue({
+  global.fetch = vi.fn().mockResolvedValue({
     json: () => Promise.resolve({ posts: [] })
   });
 
@@ -17,7 +19,9 @@ it('renders search results', async () => {
     await renderer.act(async () => {
       component = renderer.create(
         <BrowserRouter>
-          <Search location={{ pathname: '/search', search: '?q=react' }} />
+          <HelmetProvider>
+            <Search location={{ pathname: '/search', search: '?q=react' }} />
+          </HelmetProvider>
         </BrowserRouter>
       );
       await Promise.resolve();
