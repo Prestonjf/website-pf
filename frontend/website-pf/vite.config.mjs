@@ -13,7 +13,6 @@ export default defineConfig({
     environment: 'jsdom',
     coverage: {
       reporter: ['text', 'lcov'],
-      exclude: ['src/serviceWorker.js'],
       thresholds: {
         statements: 80,
         branches: 80,
