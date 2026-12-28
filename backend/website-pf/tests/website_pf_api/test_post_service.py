@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from unittest.mock import MagicMock
 from flask import Flask
 from website_pf_api.utils import constants
@@ -88,3 +89,24 @@ def test_get_post(logger, mock_post_json):
     assert r.status_code == 200
     assert r.mimetype == constants.CONTENT_TYPE_JSON
     assert r.get_json() == mock_post_json
+
+
+def test_format_post_response_isoformats_database_datetimes(logger):
+    post_service = PostService(logger, MagicMock())
+    database_record = (
+        "test-post",
+        "test-post",
+        "thumbnail.jpg",
+        "post.html",
+        "A test summary",
+        datetime(2026, 1, 1, 12, 34, 56),
+        datetime(2026, 1, 2, 1, 2, 3),
+        "test-user",
+        "Test Author",
+        json.dumps({"tags": ["test"]}),
+    )
+
+    post = post_service.format_post_response(database_record)
+
+    assert post.created_date == "2026-01-01T12:34:56"
+    assert post.updated_date == "2026-01-02T01:02:03"
