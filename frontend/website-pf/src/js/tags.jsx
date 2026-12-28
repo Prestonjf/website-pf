@@ -2,8 +2,8 @@ import React from 'react';
 import {Link} from "react-router-dom";
 import { Container, Row, Col, Badge } from 'react-bootstrap';
 import Spinner from 'react-bootstrap/Spinner';
-import {Helmet} from "react-helmet";
-import PostList from './post-list.js';
+import { Helmet } from "react-helmet-async";
+import PostList from './post-list.jsx';
 
 class Tags extends React.Component {
 
@@ -41,9 +41,9 @@ class Tags extends React.Component {
         {this.state.tags && Object.entries(this.state.tags).map(([key, value]) =>{
             return (
               <Col key={key} className="d-flex justify-content-center" style={marginBottom}>
-                <Badge pill className="secondary-link-style-background">
+                <Badge pill bg={null} className="secondary-link-style-background">
                 <Link className="secondary-link-style" to={'/tags?tag=' + key + '&d=' + Date.now() }>{key}</Link>
-                  &nbsp;&nbsp;<Badge variant="light">{value}</Badge>
+                  &nbsp;&nbsp;<Badge bg="light" text="dark">{value}</Badge>
                 </Badge>
               </Col>
               );
@@ -93,11 +93,11 @@ class Tags extends React.Component {
   }
 
   fetchTags() {
-    const url = process.env.REACT_APP_API_URL+'/posts/tags';
+    const url = import.meta.env.VITE_API_URL+'/posts/tags';
     return fetch(url, {
       method: 'get', 
       headers: new Headers({
-        'X-API-Key': process.env.REACT_APP_API_KEY
+        'X-API-Key': import.meta.env.VITE_API_KEY
       })
     })
     .then(res => res.json())
@@ -113,11 +113,11 @@ class Tags extends React.Component {
   }
 
   fetchTagsPosts(tag) {
-    const url = process.env.REACT_APP_API_URL+'/posts/tags/' + tag;
+    const url = import.meta.env.VITE_API_URL+'/posts/tags/' + tag;
     return fetch(url, {
       method: 'get', 
       headers: new Headers({
-        'X-API-Key': process.env.REACT_APP_API_KEY
+        'X-API-Key': import.meta.env.VITE_API_KEY
       })
     })
     .then(res => res.json())

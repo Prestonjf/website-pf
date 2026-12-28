@@ -17,7 +17,7 @@ function getContentFileUrl(filePath, postPath) {
   const hasSpecialPrefix = ['media', 'config', 'posts'].some((segment) => normalizedFilePath.startsWith(segment + '/'));
   const prefix = hasSpecialPrefix ? '' : `posts/${normalizedPostPath}`;
   const separator = prefix ? '/' : '';
-  const p = `${process.env.REACT_APP_WEB_URL}/${prefix}${separator}${normalizedFilePath}`;
+  const p = `${import.meta.env.VITE_WEB_URL}/${prefix}${separator}${normalizedFilePath}`;
   return p;
 }
 

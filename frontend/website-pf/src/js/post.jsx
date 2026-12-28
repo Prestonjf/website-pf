@@ -1,7 +1,7 @@
 import yaml from 'js-yaml';
 import React from 'react';
 import { Badge, Col, Container, Row } from 'react-bootstrap';
-import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
 import { formatTimeStamp, getContentFileUrl } from './utils';
@@ -24,7 +24,7 @@ class Post extends React.Component {
         <div className="post-title">
         {post.primaryImageFile.length > 0 && <img alt="primary-post-img" src={getContentFileUrl(post.primaryImageFile, post.id)} width="100%" />}
         <br />
-        {post.name}
+        <h2><span className="post-title-name">{post.name}</span></h2>
         </div>
         
         <Container fluid="md">
@@ -45,7 +45,7 @@ class Post extends React.Component {
 
             {post.tags && post.tags.map((tag, index) => {
               return (
-                <span key={index}><Badge pill className="secondary-link-style-background">
+                <span key={index}><Badge pill bg={null}className="secondary-link-style-background">
                   <Link className="secondary-link-style" to={'/tags?tag=' + tag}>{tag}</Link>
                 </Badge>&nbsp;</span>
               );
@@ -73,7 +73,7 @@ class Post extends React.Component {
     const path = this.props.location.pathname;
     if (path && path.startsWith("/post/"))
       this.fetchPosts(path).then(response => {
-        const postFolder = process.env.REACT_APP_WEB_URL + '/posts/' + response.id + '/';
+        const postFolder = import.meta.env.VITE_WEB_URL + '/posts/' + response.id + '/';
         this.setState({post: response, postFolder: postFolder});
       }).catch(error => {
         console.error(error);
@@ -88,7 +88,7 @@ class Post extends React.Component {
     if ((path !== prevProps.location.pathname) && path.startsWith("/post/")) {
       this.setState({post: null});
       this.fetchPosts(this.props.location.pathname).then(response => {
-        const postFolder = process.env.REACT_APP_WEB_URL + '/posts/' + response.id + '/';
+        const postFolder = import.meta.env.VITE_WEB_URL + '/posts/' + response.id + '/';
         this.setState({post: response, postFolder: postFolder});
       }).catch(error => {
         console.error(error);
@@ -99,7 +99,7 @@ class Post extends React.Component {
   fetchPosts(path) {
     try {
       const page = path.split("/post/");
-      return fetch(process.env.REACT_APP_WEB_URL + '/posts/' + page[1] + '/config.yml', {cache: 'reload'})
+      return fetch(import.meta.env.VITE_WEB_URL + '/posts/' + page[1] + '/config.yml', {cache: 'reload'})
       .then(res => res.text(),
         (error) => {
           // console.log(error);
@@ -115,7 +115,7 @@ class Post extends React.Component {
         })
         .then(function(data) {
           if (data) {
-            return fetch(process.env.REACT_APP_WEB_URL + '/posts/' + page[1] + '/' + data.htmlFile, {cache: 'reload'})
+            return fetch(import.meta.env.VITE_WEB_URL + '/posts/' + page[1] + '/' + data.htmlFile, {cache: 'reload'})
             .then(res => res.text())
             .then((result) => {
               data.html = result;

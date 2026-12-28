@@ -1,7 +1,6 @@
 import React from 'react';
-import { withRouter } from 'react-router';
 import { Navbar, Nav, Form, FormControl } from 'react-bootstrap';
-import {Link} from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import logo from '../img/preston192x192.png';
 import { SocialIcon } from 'react-social-icons';
 
@@ -25,10 +24,10 @@ class AppNavbar extends React.Component {
         <img alt="prestonfraziernetlogo" src={logo} height="30" width="30"/>&nbsp;prestonfrazier.net
         </Link>
         </Navbar.Brand>
-        <Navbar.Toggle aria-controls="basic-navbar-nav" onClick={() => this.setExpanded(expanded ? false : "expanded")}  className="ml-auto" />
+        <Navbar.Toggle aria-controls="basic-navbar-nav" onClick={() => this.setExpanded(expanded ? false : "expanded")}  className="ms-auto" />
         <Navbar.Collapse id="basic-navbar-nav">
-          <Nav className="ml-auto">
-            <Form inline onSubmit={this.submitSearchForm.bind(this)} >
+          <Nav className="ms-auto">
+            <Form className="d-flex" onSubmit={this.submitSearchForm.bind(this)} >
               <FormControl type="text" placeholder="Search..." size="sm" value={this.state.searchValue} onChange={this.handleSearchChange} />
             </Form>
             <Nav.Item className="nav-link">
@@ -41,13 +40,13 @@ class AppNavbar extends React.Component {
               <Link className="main-link-style"  to="/post/about" onClick={() => this.setExpanded(false)}><b>About</b></Link>
             </Nav.Item>
             <Nav.Item className="nav-link">
-              <SocialIcon url="https://github.com/Prestonjf" style={{ height: 25, width: 25 }} bgColor="#ddffaa" target="_blank"/>
+              <SocialIcon url="https://github.com/Prestonjf" style={{ height: 25, width: 25 }} bgColor="#ddffaa" fgColor="#000000" target="_blank"/>
             </Nav.Item>
             <Nav.Item className="nav-link">
-              <SocialIcon url="https://www.linkedin.com/in/preston-frazier/" style={{ height: 25, width: 25 }} bgColor="#ddffaa" target="_blank"/>
+              <SocialIcon url="https://www.linkedin.com/in/preston-frazier/" style={{ height: 25, width: 25 }} bgColor="#ddffaa" fgColor="#000000" target="_blank"/>
             </Nav.Item>
             <Nav.Item className="nav-link">
-              <SocialIcon url="/config/rss.xml" network="rss" style={{ height: 25, width: 25 }} bgColor="#ddffaa" target="_blank"/>
+              <SocialIcon url="/config/rss.xml" network="rss" style={{ height: 25, width: 25 }} bgColor="#ddffaa" fgColor="#000000" target="_blank"/>
             </Nav.Item>
           </Nav>
         </Navbar.Collapse>
@@ -88,4 +87,7 @@ class AppNavbar extends React.Component {
 }
 
 
-export default withRouter(AppNavbar);
+export default function AppNavbarWithRouter(props) {
+  const navigate = useNavigate();
+  return <AppNavbar {...props} history={{ push: navigate }} />;
+}

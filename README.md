@@ -18,7 +18,7 @@ Before you begin, ensure you have met the following requirements:
 - Python 3.13
 - uv 0.13.13+
 - Docker
-- Node 22+
+- Node 26+
 - CDK 2.1100+
 
 

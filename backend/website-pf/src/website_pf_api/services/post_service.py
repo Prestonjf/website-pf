@@ -1,4 +1,5 @@
-from json import loads
+from datetime import date
+from json import loads, dumps
 
 from flask import Response, request
 
@@ -23,7 +24,7 @@ class PostService:
         data = self.mysql_repository.mysql_select(query, params)
         records = self.format_post_list_response(data)
         return Response(
-            response=shared_utils.serialize_reponse({"posts": records}),
+            response=dumps({"posts": records}),
             status=200,
             mimetype=constants.CONTENT_TYPE_JSON,
         )
@@ -38,7 +39,7 @@ class PostService:
         data = self.mysql_repository.mysql_select(query, params)
         records = self.format_post_list_response(data)
         return Response(
-            response=shared_utils.serialize_reponse({"posts": records}),
+            response=dumps({"posts": records}),
             status=200,
             mimetype=constants.CONTENT_TYPE_JSON,
         )
@@ -53,7 +54,7 @@ class PostService:
         data = self.mysql_repository.mysql_select(query, params)
         records = self.format_post_list_response(data)
         return Response(
-            response=shared_utils.serialize_reponse({"posts": records}),
+            response=dumps({"posts": records}),
             status=200,
             mimetype=constants.CONTENT_TYPE_JSON,
         )
@@ -64,7 +65,7 @@ class PostService:
         data = self.mysql_repository.mysql_select(query, params)
         tags = self.get_tags_from_posts(data)
         return Response(
-            response=shared_utils.serialize_reponse({"tags": tags}),
+            response=dumps({"tags": tags}),
             status=200,
             mimetype=constants.CONTENT_TYPE_JSON,
         )
@@ -81,7 +82,7 @@ class PostService:
         data = self.mysql_repository.mysql_select(sql, params)
         record = self.format_post_response(data[0]).to_dict() if data else Post().to_dict()
         return Response(
-            response=shared_utils.serialize_reponse(record), status=200, mimetype=constants.CONTENT_TYPE_JSON
+            response=dumps(record), status=200, mimetype=constants.CONTENT_TYPE_JSON
         )
 
     def format_post_list_response(self, data) -> list[dict]:
@@ -96,8 +97,8 @@ class PostService:
         p.primary_image_thumbnail = data[2]
         p.html_file = data[3] if include_detail_fields else ""
         p.summary = data[4]
-        p.created_date = data[5]
-        p.updated_date = data[6]
+        p.created_date = data[5].isoformat() if isinstance(data[5], date) else data[5]
+        p.updated_date = data[6].isoformat() if isinstance(data[6], date) else data[6]
         p.tags = loads(data[9])["tags"]
         a = Author()
         a.username = data[7] if include_detail_fields else ""

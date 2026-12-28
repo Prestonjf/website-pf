@@ -33,7 +33,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 26
 
       - name: Install Root Dependencies
         run: uv sync --locked
@@ -46,7 +46,7 @@ jobs:
       - name: Run Backend Tests
         run: |
           cd backend/website-pf
-          uv run --locked pytest
+          uv run --locked pytest --cov-report=markdown-append:$GITHUB_STEP_SUMMARY
 
       - name: Install Infrastructure Dependencies
         run: |
@@ -54,9 +54,11 @@ jobs:
           uv sync --locked
 
       - name: Run Infrastructure Tests
+        env:
+          TMPDIR: ${{ runner.temp }}
         run: |
           cd infrastructure/cloudformation
-          uv run --locked pytest
+          uv run --locked pytest --cov-report=markdown-append:$GITHUB_STEP_SUMMARY
 
       - name: Install Frontend Dependencies
         run: |

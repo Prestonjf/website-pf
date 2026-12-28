@@ -1,6 +1,6 @@
 [project]
 name = "website-react-pf-backend"
-version = "1.0.0"
+version = "1.1.0"
 description = "website-react-pf-backend"
 authors = [
     { name = "Preston Frazier", email = "preston@prestonfrazier.net" }
@@ -13,7 +13,6 @@ dependencies = [
     "flask-cors==6.0.5",
     "flask-talisman==1.1.0",
     "serverless-wsgi==3.1.0",
-    "jsonpickle==4.1.4",
     "mysql-connector-python==26.10.0",
     "ruamel-yaml==0.19.1",
     "python-json-logger==4.2.0",

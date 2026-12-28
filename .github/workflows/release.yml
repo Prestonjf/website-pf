@@ -69,7 +69,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 26
 
       - name: Install AWS CDK
         run: |
@@ -107,7 +107,7 @@ jobs:
           git tag -a "$TAG_NAME" -m "Release $TAG_NAME"
           git push origin "$TAG_NAME"
 
-          gh release create "$TAG_NAME" --title "Release $TAG_NAME" --generate-notes
+          gh release create "$TAG_NAME" --title "$TAG_NAME" --generate-notes
 
       - name: Delete Release Branch
         run: |

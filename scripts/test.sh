@@ -14,6 +14,10 @@ do
     fi
 done
 
+cd ..
+uv sync $UPDATE_UV_DEPS
+cd ./scripts
+
 cd ../backend/website-pf
 uv sync $UPDATE_UV_DEPS
 uv run pytest
