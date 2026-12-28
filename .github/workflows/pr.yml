@@ -54,6 +54,8 @@ jobs:
           uv sync --locked
 
       - name: Run Infrastructure Tests
+        env:
+          TMPDIR: ${{ runner.temp }}
         run: |
           cd infrastructure/cloudformation
           uv run --locked pytest
