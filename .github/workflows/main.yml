@@ -47,7 +47,7 @@ jobs:
       - name: Run Backend Tests
         run: |
           cd backend/website-pf
-          uv run --locked pytest
+          uv run --locked pytest --cov-report=markdown-append:$GITHUB_STEP_SUMMARY
 
       - name: Install Infrastructure Dependencies
         run: |
@@ -59,7 +59,7 @@ jobs:
           TMPDIR: ${{ runner.temp }}
         run: |
           cd infrastructure/cloudformation
-          uv run --locked pytest
+          uv run --locked pytest --cov-report=markdown-append:$GITHUB_STEP_SUMMARY
 
       - name: Install Frontend Dependencies
         run: |
