@@ -4,7 +4,7 @@ from aws_cdk.assertions import Template
 from app import CdkStage
 
 
-def test_website_pf_stack(mock_cdk_app, mock_cdk_env, mock_config_ssm):
+def test_website_pf_stack(mock_cdk_app, mock_cdk_env, mock_config_ssm, mock_lambda_layer_asset):
     stage = CdkStage(mock_cdk_app, getenv("STAGE"), env=mock_cdk_env)
 
     website_pf_stack = stage.node.try_find_child("WebsitePfStack")
