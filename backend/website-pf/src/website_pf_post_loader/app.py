@@ -5,7 +5,6 @@ from zoneinfo import ZoneInfo
 import boto3
 from botocore.config import Config
 from ruamel.yaml import YAML
-from ruamel.yaml.compat import StringIO
 
 from website_pf_post_loader.config import config
 from website_pf_post_loader.repositories import mysql_repository
@@ -71,11 +70,12 @@ def process_post(key):
         post_data["post_files"] = post_files
 
         # Load Post Config
-        if "config.yml" not in post_files:
+        config_file = "config.json" if "config.json" in post_files else "config.yml"
+        if config_file not in post_files:
             return None
-        post_data["post_config"] = get_post_config(post_file_key)
+        post_data["post_config"] = get_post_config(post_file_key, config_file)
         logger.info(
-            f'Loaded post config.yml id: {post_data["post_config"]["idName"]} path: {post_data["post_config"]["id"]}'
+            f'Loaded post {config_file} id: {post_data["post_config"]["idName"]} path: {post_data["post_config"]["id"]}'
         )
 
         # Set Post Create or Update Info
@@ -111,17 +111,18 @@ def process_post(key):
 
         # Move All Post files to s3 key path
         for file in post_files:
-            if "config.yml" == file:
-                # Write new config file
-                cache_control = "maxage=0,s-maxage=0"
-                content_type = "text/yaml"
+            if file == config_file:
                 config_obj = s3_resource.Object(
-                    config.s3_website_pf_bucket, f'posts/{post_data["post_config"]["id"]}/config.yml'
+                    config.s3_website_pf_bucket, f'posts/{post_data["post_config"]["id"]}/config.json'
                 )
-                yaml = YAML(typ="safe")
-                stream = StringIO()
-                yaml.dump(post_data["post_config"], stream)
-                config_obj.put(Body=stream.getvalue().encode(), ContentType=content_type, CacheControl=cache_control)
+                config_obj.put(
+                    Body=json.dumps(post_data["post_config"], default=str).encode(),
+                    ContentType="application/json",
+                    CacheControl="max-age=0,s-maxage=0",
+                )
+            elif file == "config.yml":
+                # A JSON config takes precedence when both were uploaded.
+                continue
             elif html_file_s3 == file:
                 # rename html file
                 content_type = "text/html"
@@ -150,12 +151,12 @@ def process_post(key):
         return None
 
 
-def get_post_config(post_file_key):
-    obj = s3_resource.Object(config.s3_website_pf_bucket, post_file_key + "config.yml")
+def get_post_config(post_file_key, config_file):
+    obj = s3_resource.Object(config.s3_website_pf_bucket, post_file_key + config_file)
     body = obj.get()["Body"].read()
-    yaml = YAML(typ="safe")
-    post_config = yaml.load(body)
-    return post_config
+    if config_file == "config.json":
+        return json.loads(body)
+    return YAML(typ="safe").load(body)
 
 
 def get_s3_file_text(post_file_key, html_file):

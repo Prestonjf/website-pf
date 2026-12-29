@@ -28,10 +28,12 @@ it('loads featured posts and skips missing or failed post configurations', async
       text: () => Promise.resolve('featured:\n  - first\n  - missing-id\n  - failed')
     })
     .mockResolvedValueOnce({
-      text: () => Promise.resolve('id: first\nname: Featured Post\n')
+      ok: true,
+      json: () => Promise.resolve({ id: 'first', name: 'Featured Post' })
     })
     .mockResolvedValueOnce({
-      text: () => Promise.resolve('name: Missing ID\n')
+      ok: true,
+      json: () => Promise.resolve({ name: 'Missing ID' })
     })
     .mockRejectedValueOnce(new Error('Post configuration unavailable'));
 
@@ -48,7 +50,7 @@ it('loads featured posts and skips missing or failed post configurations', async
     );
     expect(global.fetch).toHaveBeenNthCalledWith(
       2,
-      'https://example.com/posts/first/config.yml',
+      'https://example.com/posts/first/config.json',
       { cache: 'reload' }
     );
   } finally {

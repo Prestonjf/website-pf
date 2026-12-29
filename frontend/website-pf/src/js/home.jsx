@@ -1,6 +1,7 @@
 import React from 'react';
 import { Container } from 'react-bootstrap';
 import yaml from 'js-yaml';
+import fetchPostConfig from './postConfig.js';
 import PostList from './post-list.jsx';
 
 class Home extends React.Component {
@@ -88,11 +89,9 @@ async function compilePosts(promises) {
 
 async function fetchPosts(path) {
     try {
-      const res = await fetch(import.meta.env.VITE_WEB_URL + '/posts/' + path + '/config.yml', { cache: 'reload' });
-      const result = await res.text();
-      const yml = yaml.load(result);
-      if (yml.id) {
-        return yml;
+      const post = await fetchPostConfig(path);
+      if (post?.id) {
+        return post;
       }
       return null;
     } catch (error) {

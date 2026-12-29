@@ -28,7 +28,7 @@ it('renders a not-found message when the location is not a post', () => {
   expect(screen.getByText("Oops! We couldn't find that resource.")).toBeTruthy();
 });
 
-it('fetches and renders a post when the path starts with /post/', async () => {
+it('falls back to the old YAML config for an existing post', async () => {
   vi.stubEnv('VITE_WEB_URL', 'https://example.com');
   const yamlStr = `id: "1"
 name: Test Post
@@ -44,7 +44,8 @@ tags:
 `;
   const htmlStr = '<p>Fetched content</p>';
   global.fetch = vi.fn()
-    .mockResolvedValueOnce({ text: () => Promise.resolve(yamlStr) })
+    .mockResolvedValueOnce({ status: 404 })
+    .mockResolvedValueOnce({ ok: true, text: () => Promise.resolve(yamlStr) })
     .mockResolvedValueOnce({ text: () => Promise.resolve(htmlStr) });
 
   renderPost('/post/1');
@@ -60,6 +61,11 @@ tags:
   expect(screen.getByText(/Updated:/)).toBeTruthy();
   expect(global.fetch).toHaveBeenNthCalledWith(
     1,
+    'https://example.com/posts/1/config.json',
+    { cache: 'reload' }
+  );
+  expect(global.fetch).toHaveBeenNthCalledWith(
+    2,
     'https://example.com/posts/1/config.yml',
     { cache: 'reload' }
   );

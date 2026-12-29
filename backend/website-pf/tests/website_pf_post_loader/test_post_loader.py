@@ -1,18 +1,26 @@
+import json
 from unittest.mock import MagicMock
 
+import pytest
 from ruamel.yaml import YAML
 from ruamel.yaml.compat import StringIO
 
 from website_pf_post_loader import app
 
 
-def test_website_pf_post_loader(monkeypatch, mock_s3_client, mock_post_config_yaml):
+@pytest.mark.parametrize("extension", ["json", "yml", "both"])
+def test_website_pf_post_loader(monkeypatch, mock_s3_client, mock_post_config_yaml, extension):
     yaml = YAML(typ="safe")
     stream = StringIO()
-    yaml.dump(mock_post_config_yaml, stream)
-    mock_s3_client.put_object(
-        Bucket="mock-website-pf-bucket", Key="upload/test-post/config.yml", Body=stream.getvalue().encode()
-    )
+    if extension in ("json", "both"):
+        mock_s3_client.put_object(
+            Bucket="mock-website-pf-bucket", Key="upload/test-post/config.json", Body=json.dumps(mock_post_config_yaml)
+        )
+    if extension in ("yml", "both"):
+        yaml.dump(mock_post_config_yaml if extension == "yml" else {}, stream)
+        mock_s3_client.put_object(
+            Bucket="mock-website-pf-bucket", Key="upload/test-post/config.yml", Body=stream.getvalue().encode()
+        )
     mock_s3_client.put_object(
         Bucket="mock-website-pf-bucket", Key="upload/test-post/post.html", Body=b"<html><body>Test Post</body></html>"
     )
@@ -22,6 +30,12 @@ def test_website_pf_post_loader(monkeypatch, mock_s3_client, mock_post_config_ya
     app.s3_client = mock_s3_client
     response = app.lambda_handler({}, {})
     assert response == "done"
+    config = mock_s3_client.get_object(Bucket="mock-website-pf-bucket", Key="posts/test-post/config.json")
+    assert config["ContentType"] == "application/json"
+    published = json.loads(config["Body"].read())
+    assert published["id"] == "test-post"
+    assert published["htmlFile"] != "post.html"
+    assert published["post_db_id"] == 1
 
 
 def test_get_add_author():

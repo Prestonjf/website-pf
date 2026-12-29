@@ -1,4 +1,4 @@
-import yaml from 'js-yaml';
+import fetchPostConfig from './postConfig.js';
 import React from 'react';
 import { Badge, Col, Container, Row } from 'react-bootstrap';
 import { Helmet } from "react-helmet-async";
@@ -99,22 +99,9 @@ class Post extends React.Component {
   fetchPosts(path) {
     try {
       const page = path.split("/post/");
-      return fetch(import.meta.env.VITE_WEB_URL + '/posts/' + page[1] + '/config.yml', {cache: 'reload'})
-      .then(res => res.text(),
-        (error) => {
-          // console.log(error);
-          return null;
-        })
-      .then((result) => {
-          if (result) {
-            const doc = yaml.load(result);
-            if (doc.htmlFile)
-              return doc;
-            } 
-          return null;
-        })
+      return fetchPostConfig(page[1])
         .then(function(data) {
-          if (data) {
+          if (data?.htmlFile) {
             return fetch(import.meta.env.VITE_WEB_URL + '/posts/' + page[1] + '/' + data.htmlFile, {cache: 'reload'})
             .then(res => res.text())
             .then((result) => {
